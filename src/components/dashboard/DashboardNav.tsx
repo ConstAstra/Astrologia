@@ -29,6 +29,8 @@ const TEXT: Record<
     cartography: string;
     cartographyHint: string;
     horoscope: string;
+    calendar: string;
+    calendarHint: string;
     subscription: string;
     credit: string;
     credits: string;
@@ -62,6 +64,8 @@ const TEXT: Record<
     cartography: "Cartographie",
     cartographyHint: "Vos lignes planétaires projetées sur la carte du monde, cliquez un pays pour voir ce qui s'y passerait.",
     horoscope: "Horoscope",
+    calendar: "Calendrier",
+    calendarHint: "Repérez les jours les plus porteurs pour un projet précis : lancer, signer, déménager, faire une rencontre…",
     subscription: "Abonnement",
     credit: "crédit",
     credits: "crédits",
@@ -92,6 +96,8 @@ const TEXT: Record<
     cartography: "Cartography",
     cartographyHint: "Your planetary lines projected on the world map, tap a country to see what would happen there.",
     horoscope: "Horoscope",
+    calendar: "Calendar",
+    calendarHint: "Spot the most supportive days for a specific project: launching, signing, moving, meeting someone…",
     subscription: "Subscription",
     credit: "credit",
     credits: "credits",
@@ -162,6 +168,7 @@ export function DashboardNav({
     { href: "/dashboard/mission-de-vie", label: t.lifeMission, hint: t.lifeMissionHint },
     { href: "/dashboard/cartographie", label: t.cartography, hint: t.cartographyHint },
     { href: horoscopeHref, label: t.horoscope, hint: undefined },
+    { href: "/dashboard/calendrier", label: t.calendar, hint: t.calendarHint },
   ];
 
   const secondaryLinks: { href: string; label: string; hint?: undefined }[] = [
