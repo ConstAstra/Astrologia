@@ -187,8 +187,8 @@ export function composeEventBriefing(
   } else if (tenseFocus > 0 && harmoniousFocus === 0) {
     synthesisParts.push(
       locale === "en"
-        ? "The aspects touching this theme carry some friction — worth planning around rather than a reason to cancel."
-        : "Les aspects qui touchent ce thème portent une part de friction — de quoi anticiper, pas de quoi annuler."
+        ? "The aspects touching this theme carry some friction: worth planning around rather than a reason to cancel."
+        : "Les aspects qui touchent ce thème portent une part de friction : de quoi anticiper, pas de quoi annuler."
     );
   } else if (harmoniousFocus > 0 && tenseFocus > 0) {
     synthesisParts.push(

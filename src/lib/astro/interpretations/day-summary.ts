@@ -70,12 +70,12 @@ export function composeTransitDaySummary(majorAspects: TransitAspect[], moonWaxi
     en: {
       harmonieux: "Worth actually using this window rather than letting it pass unnoticed.",
       tendu: "Worth naming the friction early rather than letting it build up over the day.",
-      neutre: "Nothing urgent — a good day to handle what's routine.",
+      neutre: "Nothing urgent: a good day to handle what's routine.",
     },
     fr: {
       harmonieux: "Une fenêtre qui vaut la peine d'être vraiment utilisée plutôt que de la laisser passer inaperçue.",
       tendu: "Mieux vaut nommer la friction tôt que de la laisser s'accumuler au fil de la journée.",
-      neutre: "Rien d'urgent — une bonne journée pour avancer sur ce qui est routinier.",
+      neutre: "Rien d'urgent : une bonne journée pour avancer sur ce qui est routinier.",
     },
   };
 

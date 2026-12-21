@@ -59,9 +59,9 @@ export interface SocialWeather {
 const PLANET_CLAUSE: Record<Locale, Partial<Record<PlanetKey, Record<HouseFlavor, string>>>> = {
   fr: {
     sun: {
-      social: "votre visibilité et votre énergie personnelle sont mises en avant",
-      intime: "votre énergie se dirige plutôt vers l'intérieur ou le cercle proche que vers l'extérieur",
-      neutre: "votre énergie personnelle est disponible sans être tirée d'un côté ou de l'autre",
+      social: "on vous remarque davantage, c'est un bon moment pour prendre la parole ou proposer une sortie",
+      intime: "vous avez plutôt envie de vous occuper de vous ou de vos proches que de sortir",
+      neutre: "rien ne vous pousse particulièrement à sortir ni à rester chez vous",
     },
     moon: {
       social: "votre humeur est prête à se montrer, pas seulement à se vivre en privé",
@@ -79,9 +79,9 @@ const PLANET_CLAUSE: Record<Locale, Partial<Record<PlanetKey, Record<HouseFlavor
       neutre: "le rapport au plaisir reste stable, sans élan particulier vers le collectif",
     },
     mars: {
-      social: "vous avez l'énergie et l'envie d'être visible, actif·ve, au centre de quelque chose",
-      intime: "l'énergie du moment se dépense plutôt en privé qu'en public",
-      neutre: "l'énergie est disponible sans chercher la scène ni l'éviter",
+      social: "vous avez envie de bouger, de participer, de lancer une activité avec d'autres",
+      intime: "vous avez plutôt envie de vous dépenser chez vous ou seul·e (rangement, sport, bricolage)",
+      neutre: "vous avez de l'élan sans besoin particulier d'être vu·e",
     },
     jupiter: {
       social: "l'enthousiasme et la générosité ambiante jouent en votre faveur",
@@ -91,9 +91,9 @@ const PLANET_CLAUSE: Record<Locale, Partial<Record<PlanetKey, Record<HouseFlavor
   },
   en: {
     sun: {
-      social: "your visibility and personal energy are front and center",
-      intime: "your energy leans inward or toward close circles rather than outward",
-      neutre: "your personal energy is available without being pulled either way",
+      social: "people notice you more, a good time to speak up or suggest an outing",
+      intime: "you would rather look after yourself or loved ones than go out",
+      neutre: "nothing pushes you especially to go out or to stay in",
     },
     moon: {
       social: "your mood is ready to be seen, not just lived in private",
@@ -111,9 +111,9 @@ const PLANET_CLAUSE: Record<Locale, Partial<Record<PlanetKey, Record<HouseFlavor
       neutre: "your relationship to pleasure stays steady, no particular social pull",
     },
     mars: {
-      social: "you have the energy and the urge to be visible, active, at the center of something",
-      intime: "the moment's energy spends itself more privately than publicly",
-      neutre: "energy is available without seeking or avoiding the spotlight",
+      social: "you want to move, join in, start an activity with others",
+      intime: "you would rather burn off steam at home or alone (tidying, sport, DIY)",
+      neutre: "you have drive without needing to be seen",
     },
     jupiter: {
       social: "ambient enthusiasm and generosity work in your favor",
@@ -127,32 +127,32 @@ const TEXT = {
   fr: {
     placementSentence: (planet: string, houseName: string, houseKeyword: string, clause: string) =>
       `${planet} traverse votre ${houseName} (${houseKeyword}) : ${clause}.`,
-    moonJupiter: "La Lune et Jupiter s'accordent aujourd'hui : un pic de joie expansive, généreuse — l'aspect classique des bons moments partagés (seul revers : la tendance à l'excès qui va avec).",
+    moonJupiter: "La Lune et Jupiter s'accordent aujourd'hui : un pic de joie expansive, généreuse, l'aspect classique des bons moments partagés (seul revers : la tendance à l'excès qui va avec).",
     mercuryMarsFriction:
-      "Mercure carré Mars : plus d'impatience possible dans les échanges — un mot trop direct peut sortir plus vite que prévu, à vous ou à quelqu'un d'autre.",
+      "Mercure carré Mars : plus d'impatience possible dans les échanges : un mot trop direct peut sortir plus vite que prévu, à vous ou à quelqu'un d'autre.",
     sunSaturnWeight:
-      "Soleil carré/opposé Saturne : une responsabilité ou une limite se fait sentir en fond — de quoi peser un peu sur la confiance en soi ou l'organisation, sans rien de dramatique.",
+      "Soleil carré/opposé Saturne : une responsabilité ou une limite se fait sentir en fond, de quoi peser un peu sur la confiance en soi ou l'organisation, sans rien de dramatique.",
     venusTense:
-      "Vénus en tension : un petit frottement autour de vos goûts ou de vos envies — un inconfort qui invite à ajuster plutôt qu'un vrai problème.",
+      "Vénus en tension : un petit frottement autour de vos goûts ou de vos envies, un inconfort qui invite à ajuster plutôt qu'un vrai problème.",
     synthesisHigh: "Le ciel du jour est nettement tourné vers l'extérieur : un bon climat pour recevoir, sortir ou être vu·e.",
     synthesisMid:
-      "Le ciel du jour est mitigé : une partie tournée vers les autres, une partie plus intime — un évènement à taille humaine passera sans doute mieux qu'une grande soirée.",
+      "Le ciel du jour est mitigé : une partie tournée vers les autres, une partie plus intime. Un évènement à taille humaine passera sans doute mieux qu'une grande soirée.",
     synthesisLow: "Le ciel du jour penche vers l'intime : plutôt un moment pour un cercle proche que pour une grande sortie.",
   },
   en: {
     placementSentence: (planet: string, houseName: string, houseKeyword: string, clause: string) =>
       `${planet} is crossing your ${houseName} (${houseKeyword}): ${clause}.`,
     moonJupiter:
-      "The Moon and Jupiter are in tune today: a peak of expansive, generous joy — the classic aspect for good shared moments (the one downside: the matching tendency to overdo it).",
+      "The Moon and Jupiter are in tune today: a peak of expansive, generous joy, the classic aspect for good shared moments (the one downside: the matching tendency to overdo it).",
     mercuryMarsFriction:
-      "Mercury square Mars: more impatience possible in exchanges — a too-direct word can slip out faster than planned, from you or someone else.",
+      "Mercury square Mars: more impatience possible in exchanges: a too-direct word can slip out faster than planned, from you or someone else.",
     sunSaturnWeight:
-      "Sun square/opposite Saturn: a responsibility or limit is felt in the background — enough to weigh a bit on confidence or organization, nothing dramatic.",
+      "Sun square/opposite Saturn: a responsibility or limit is felt in the background, enough to weigh a bit on confidence or organization, nothing dramatic.",
     venusTense:
-      "Venus under tension: a small friction around your tastes or wants — a discomfort that invites adjusting rather than a real problem.",
+      "Venus under tension: a small friction around your tastes or wants, a discomfort that invites adjusting rather than a real problem.",
     synthesisHigh: "Today's sky leans clearly outward: a good climate for hosting, going out, or being seen.",
     synthesisMid:
-      "Today's sky is mixed: partly outward-facing, partly more private — a human-scale gathering will likely land better than a big party.",
+      "Today's sky is mixed: partly outward-facing, partly more private. A human-scale gathering will likely land better than a big party.",
     synthesisLow: "Today's sky leans private: more a moment for a close circle than for a big night out.",
   },
 } as const;
