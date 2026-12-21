@@ -39,7 +39,7 @@ export const PLANET_META_EN: Record<PointKey, PlanetMeta> = {
     symbol: "♂",
     keyword: "action, desire, assertion and combativeness",
     essence:
-      "Mars is the engine of action: the way of charging ahead, defending one's territory, desiring, getting angry. It shows where and how energy engages with the concrete.",
+      "Mars is the engine of action: the way of charging ahead, defending one's territory, desiring, getting angry. It shows which area of life you fight for most readily, and how: head-on, through strategy or through endurance.",
     keySpeed: "about 0.5°/day, retrograde roughly every 2 years",
   },
   jupiter: {

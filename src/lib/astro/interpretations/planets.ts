@@ -72,7 +72,7 @@ export const PLANET_META: Record<PointKey, PlanetMeta> = {
     symbol: "♂",
     keyword: "l'action, le désir, l'affirmation et la combativité",
     essence:
-      "Mars est le moteur de l'action : la manière de foncer, de défendre son territoire, de désirer, de se mettre en colère. Il indique où et comment l'énergie s'engage dans le concret.",
+      "Mars est le moteur de l'action : la manière de foncer, de défendre son territoire, de désirer, de se mettre en colère. Il indique dans quel domaine on se bat le plus volontiers, et comment : de front, par la stratégie ou par l'endurance.",
     keySpeed: "environ 0,5°/jour, rétrograde tous les ~2 ans",
   },
   jupiter: {
