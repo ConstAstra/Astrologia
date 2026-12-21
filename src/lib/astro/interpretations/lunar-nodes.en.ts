@@ -1,18 +1,18 @@
 import type { ZodiacSign } from "../types";
 
 export const NORTH_NODE_SIGN_MISSION_EN: Record<ZodiacSign, string> = {
-  belier: "Deciding alone, acting without waiting for others' approval, owning one's own drive even at the cost of a few mistakes: that's the core lesson. The mission: dare to take initiative.",
-  taureau: "Settling down, trusting the long game, valuing what is stable rather than putting everything back in play, that's the ground to cultivate. The mission: build on concrete, lasting foundations.",
-  gemeaux: "Staying curious without having all the answers, exchanging simply rather than theorizing alone: that's the direction to lean into. The mission: open up to light exchange and continuous learning.",
-  cancer: "Welcoming one's vulnerability, caring for oneself and loved ones without guilt, that's what's left to learn. The mission: legitimize one's need for emotional security.",
-  lion: "Putting oneself out there, creating and being seen without waiting for permission to shine: an apprenticeship that takes time. The mission: own a more personal, generous self-expression.",
-  vierge: "Structuring, taking one step at a time with method rather than aiming for the perfect overview, that's the path to trace. The mission: bring useful order to the concrete.",
-  balance: "Working with others, negotiating, accepting that truth is built together: that's what's left to integrate. The mission: cultivate balanced relationships, not solitary battles.",
-  scorpion: "Letting go of control, getting to the bottom of things, trusting transformation rather than surface lightness, a demanding apprenticeship. The mission: dare intensity and truth.",
-  sagittaire: "Believing in something bigger, stepping back, exploring without needing to master every detail: that's the work here. The mission: broaden one's view of the world.",
-  capricorne: "Committing for the long term, taking on responsibilities and personal discipline, that's the ground for growth. The mission: build legitimate authority over oneself.",
-  verseau: "Thinking beyond one's inner circle, joining a collective project or a cause bigger than personal interests: that's the axis to develop. The mission: dare a difference useful to the group.",
-  poissons: "Letting go of rational control, trusting intuition and empathy rather than logic alone, an apprenticeship that takes time. The mission: accept not being able to master everything.",
+  belier: "The direction to take: deciding alone and acting without waiting for everyone's opinion. In practice, this may mean launching your project without a partner, making an important decision without consulting ten people, or saying clearly what you want in your relationship. It feels uncomfortable at first, because you are used to adjusting to others. A good exercise: each week, make one small decision on your own and stick to it.",
+  taureau: "The direction to take: building something stable and taking your time. In practice, this may mean staying in a job long enough to grow there, saving regularly, or enjoying simple pleasures instead of always seeking intensity. It feels uncomfortable at first, because you are used to crises and upheaval. A good exercise: keep a simple routine for three months.",
+  gemeaux: "The direction to take: staying curious and exchanging simply. In practice, this may mean asking questions instead of asserting, taking an interest in differing views, learning new things, chatting with neighbours or colleagues. It feels uncomfortable at first, because you are used to having your convictions ready. A good exercise: listen to an opposing view all the way through before answering.",
+  cancer: "The direction to take: welcoming your emotions and caring for yourself and your loved ones. In practice, this may mean spending more time with family, creating a real home, daring to say you need comfort. It feels uncomfortable at first, because you are used to managing everything and putting your career first. A good exercise: book time with loved ones each week as if it were an important meeting.",
+  lion: "The direction to take: daring to show yourself and create. In practice, this may mean speaking in public, sharing your creations, taking a leading role, or doing something purely for fun. It feels uncomfortable at first, because you are used to blending into the group. A good exercise: present a personal idea or creation to others, even a small audience.",
+  vierge: "The direction to take: getting organised and being useful in concrete ways. In practice, this may mean setting up a routine, looking after your health, training in a specific skill, or helping practically rather than with grand intentions. It feels uncomfortable at first, because you are used to dreaming or drifting. A good exercise: finish one small concrete task each day.",
+  balance: "The direction to take: cooperating and taking others into account. In practice, this may mean forming a partnership, negotiating, compromising, or living a balanced couple relationship. It feels uncomfortable at first, because you are used to doing everything alone and your own way. A good exercise: ask someone's opinion before a decision that affects them, and genuinely take it into account.",
+  scorpion: "The direction to take: going deep and accepting change. In practice, this may mean committing to a sincere intimate relationship, sharing resources, doing inner work, or letting go of a comfortable situation that leads nowhere. It feels uncomfortable at first, because you are used to security. A good exercise: talk about something you usually keep to yourself.",
+  sagittaire: "The direction to take: widening your horizon and looking for meaning. In practice, this may mean travelling, going back to study, exploring other cultures, or trusting your intuition rather than checking everything. It feels uncomfortable at first, because you are used to details and many opinions. A good exercise: choose one big direction and stick to it despite doubts.",
+  capricorne: "The direction to take: taking responsibility and building for the long term. In practice, this may mean aiming for a specific career goal, accepting a position of responsibility, becoming independent from your family. It feels uncomfortable at first, because you are used to being protected or staying in the nest. A good exercise: set a one-year goal and break it into steps.",
+  verseau: "The direction to take: thinking collectively and owning your difference. In practice, this may mean joining an association, committing to a cause, working in a team, or proposing new ideas. It feels uncomfortable at first, because you are used to being at the centre and needing admiration. A good exercise: contribute to a collective project without seeking recognition from it.",
+  poissons: "The direction to take: trusting intuition and letting go of control. In practice, this may mean accepting that not everything is perfect, leaving room for the unexpected, turning to art, spirituality or helping others. It feels uncomfortable at first, because you are used to analysing and organising everything. A good exercise: spend a day without a schedule.",
 };
 
 export const SOUTH_NODE_SIGN_COMFORT_EN: Record<ZodiacSign, string> = {
@@ -31,18 +31,18 @@ export const SOUTH_NODE_SIGN_COMFORT_EN: Record<ZodiacSign, string> = {
 };
 
 export const NORTH_NODE_HOUSE_MISSION_EN: Record<number, string> = {
-  1: "Assert an identity of one's own, independent of others' gaze, learn to exist for oneself, not just in reaction to others.",
-  2: "Build one's own material security and scale of values, learn to depend on no one to feel legitimate.",
-  3: "Learn to communicate simply, to open up to one's immediate surroundings rather than aiming too far too fast.",
-  4: "Put down roots, care for one's home and inner life, learn to refocus on the intimate.",
-  5: "Dare creativity and personal expression, learn to play, create and put oneself out there without a guaranteed result.",
-  6: "Find meaning in daily life and concrete service, learn usefulness and discipline without excessive perfectionism.",
-  7: "Learn to work with others as an equal, move past too solitary a way of functioning.",
-  8: "Learn to let go of control over what is shared (intimacy, joint resources) and to consciously go through transformations.",
-  9: "Broaden one's horizons, study, travel, question one's beliefs rather than sticking to an already-known framework.",
-  10: "Own an ambition and a social visibility, learn to position oneself publicly rather than staying in the background.",
-  11: "Invest in collective projects and chosen friendships, learn to exist within a group, not just solo.",
-  12: "Make peace with one's inner life and need for withdrawal, learn to let go of permanent control over reality.",
+  1: "Which area: yourself. It is about learning to exist for yourself, deciding by your own wishes rather than to please. For example, choosing an activity without asking your partner, or asserting yourself at work.",
+  2: "Which area: money and skills. It is about building your own material security and recognising your worth. For example, earning your own income, learning to negotiate your salary, or valuing a skill.",
+  3: "Which area: everyday exchanges. It is about learning to communicate simply, to listen, and to take an interest in those around you. For example, getting back in touch with a sibling, writing, or taking a short course.",
+  4: "Which area: home and family. It is about caring for your private life, creating a home, and making peace with your roots. For example, slowing your career to spend more time at home, or exploring your family history.",
+  5: "Which area: creativity, pleasure and love. It is about daring to have fun, create and love without calculating everything. For example, taking up an art, spending time with children, or living a love story fully.",
+  6: "Which area: daily work and health. It is about building a healthy routine and being useful in concrete ways. For example, finding meaningful work, looking after your lifestyle, or organising your time.",
+  7: "Which area: partnership. It is about learning to cooperate, compromise and take the other person into account. For example, committing to a relationship, forming a partnership, accepting that you move forward better as two.",
+  8: "Which area: intimacy and shared resources. It is about learning to trust, share and accept transformation. For example, committing fully to a relationship, or doing psychological work.",
+  9: "Which area: travel, study and meaning. It is about widening your horizon and building your own view of the world. For example, going abroad, returning to study, or exploring philosophy.",
+  10: "Which area: career and public life. It is about taking your place in society and taking on responsibility. For example, aiming for a leadership role, starting a business, or becoming known in your field.",
+  11: "Which area: friends and collective projects. It is about opening up to groups and causes beyond your personal interests. For example, joining an association, working in a team, committing to the future.",
+  12: "Which area: inner life. It is about learning to let go, recharge alone and develop compassion. For example, practising meditation, volunteering, or taking time for yourself away from noise.",
 };
 
 export const SOUTH_NODE_HOUSE_COMFORT_EN: Record<number, string> = {

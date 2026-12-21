@@ -16,7 +16,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "March 21 – April 19",
     keyword: "impulse and beginnings",
     paragraph:
-      "The first sign of the zodiac, Aries embodies the initial spark: spontaneity, directness, a need to act rather than wait. Direct and sometimes impatient, this energy stays oriented toward conquest.",
+      "The first sign of the zodiac, Aries is the sign of beginnings: it likes to start, decide fast and say things to your face. Day to day, this brings drive, courage and frankness. The downside is impatience: routine quickly bores, and tempers flare when things drag.",
   },
   taureau: {
     name: "Taurus",
@@ -27,7 +27,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "April 20 – May 20",
     keyword: "stability and sensory pleasure",
     paragraph:
-      "Taurus seeks material and sensory security: a love of comfort, patience, and attachment to what lasts. Steady and loyal, it can turn resistant to change.",
+      "Taurus seeks security and concrete comfort: a pleasant home, steady income, good meals, faithful relationships. Day to day, this brings patience, reliability and a taste for things done well. The downside is resistance to change: push too hard and it digs in.",
   },
   gemeaux: {
     name: "Gemini",
@@ -38,7 +38,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "May 21 – June 20",
     keyword: "curiosity and communication",
     paragraph:
-      "Gemini lives through the exchange of ideas: curiosity, mental agility, a taste for contact and variety. Mobile, sometimes scattered, it needs variety to stay alive.",
+      "Gemini lives through curiosity and exchange: talking, reading, learning, jumping from topic to topic. Day to day, this brings a quick mind, humour and great ease in adapting to people. The downside is scattered attention: many projects started, fewer finished.",
   },
   cancer: {
     name: "Cancer",
@@ -49,7 +49,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "June 21 – July 22",
     keyword: "protection and emotional memory",
     paragraph:
-      "Cancer navigates by instinct and emotion: a need for emotional security, vivid memory, attachment to home and family. A shell protects a deep sensitivity.",
+      "Cancer is turned toward home, family and close bonds. Day to day, this brings sensitivity, a strong emotional memory and a real talent for caring for others. The downside is touchiness: feelings get hurt easily, and it withdraws rather than saying what is wrong.",
   },
   lion: {
     name: "Leo",
@@ -60,7 +60,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "July 23 – August 22",
     keyword: "self-expression and radiance",
     paragraph:
-      "Leo wants to exist fully and be recognized: generosity, a flair for the dramatic, a need to shine and create. Warm, sometimes prideful: this energy stays centered on self-expression.",
+      "Leo needs to express itself, create and be recognised. Day to day, this brings warmth, generosity, presence and a knack for rallying others. The downside is pride: being ignored or criticised is hard to take, and asking for help does not come easily.",
   },
   vierge: {
     name: "Virgo",
@@ -71,7 +71,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "August 23 – September 22",
     keyword: "analysis and refinement",
     paragraph:
-      "Virgo seeks to understand in order to improve: attention to detail, rigor, a concern for being useful and doing things right. Methodical above all, it can be too demanding of itself.",
+      "Virgo loves what is useful, organised and well done. Day to day, this brings an eye for detail, method and a wish to help. The downside is perfectionism: it sees first what is wrong, in itself and in others, and worries easily.",
   },
   balance: {
     name: "Libra",
@@ -82,7 +82,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "September 23 – October 22",
     keyword: "balance and relationship",
     paragraph:
-      "Libra seeks harmony and fairness in relating to others: diplomacy, an aesthetic sense, a need for partnership. It weighs the pros and cons, at the risk of turning indecisive.",
+      "Libra seeks harmony, balance and fairness in relationships. Day to day, this brings tact, charm, a sense of compromise and a taste for beauty. The downside is indecision: weighing pros and cons and wanting to please, it is slow to decide.",
   },
   scorpion: {
     name: "Scorpio",
@@ -93,7 +93,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "October 23 – November 21",
     keyword: "intensity and transformation",
     paragraph:
-      "Scorpio gets to the bottom of things: emotional intensity, magnetism, a taste for secrecy and transformation. Deep and sometimes distrustful, this energy never does anything by halves.",
+      "Scorpio goes to the bottom of things: it wants truth, intensity and sincere bonds. Day to day, this brings clear-sightedness, loyalty and a great capacity to bounce back after a crisis. The downside is distrust: trust comes hard, and jealousy or grudges can follow.",
   },
   sagittaire: {
     name: "Sagittarius",
@@ -104,7 +104,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "November 22 – December 21",
     keyword: "expansion and the search for meaning",
     paragraph:
-      "Sagittarius aims far: optimism, a love of travel and big ideas, a need for freedom of movement and thought. Enthusiastic, it can turn tactless from sheer frankness.",
+      "Sagittarius needs a horizon: travel, study, ideas, meeting other cultures. Day to day, this brings optimism, frankness and enthusiasm. The downside is overconfidence: it promises a lot, gets bored with routine, and its frankness can hurt.",
   },
   capricorne: {
     name: "Capricorn",
@@ -115,7 +115,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "December 22 – January 19",
     keyword: "ambition and structure",
     paragraph:
-      "Capricorn builds for the long term: a sense of duty, patient ambition, a serious relationship with time and achievement. Disciplined and sometimes austere, this energy grows more confident with age.",
+      "Capricorn builds for the long term: goals, responsibility, patient effort. Day to day, this brings seriousness, reliability and staying power. The downside is being hard on itself: resting is difficult, and it can seem cold when it is mostly reserved.",
   },
   verseau: {
     name: "Aquarius",
@@ -126,7 +126,7 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "January 20 – February 18",
     keyword: "independence and collective spirit",
     paragraph:
-      "Aquarius thinks about the future and the collective: independence of mind, originality, commitment to causes larger than oneself. Detached, sometimes distant: it stays in love with freedom above all.",
+      "Aquarius needs freedom and new ideas, often aimed at the collective. Day to day, this brings originality, open-mindedness and loyal friendship. The downside is emotional distance: it prefers analysing feelings to showing them.",
   },
   poissons: {
     name: "Pisces",
@@ -137,6 +137,6 @@ export const SIGN_META_EN: Record<ZodiacSign, SignMeta> = {
     dates: "February 19 – March 20",
     keyword: "intuition and merging",
     paragraph:
-      "The last sign of the zodiac, Pisces dissolves boundaries: empathy, imagination, artistic or spiritual sensitivity. Fluid and sometimes elusive, this energy stays in search of an elsewhere.",
+      "Pisces lives largely through intuition, imagination and empathy. Day to day, this brings gentleness, compassion and a gift for art or listening. The downside is difficulty setting limits: it absorbs other people's emotions and may avoid hard situations.",
   },
 };

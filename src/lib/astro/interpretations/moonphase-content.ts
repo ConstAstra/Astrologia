@@ -1,18 +1,18 @@
 export const MOON_PHASE_TEXT: Record<string, string> = {
   "Nouvelle Lune":
-    "Un nouveau cycle démarre : c'est traditionnellement un moment pour semer une intention plutôt que pour récolter, la visibilité sur les résultats viendra plus tard.",
+    "Un nouveau cycle commence. Traditionnellement, c'est le moment de poser une intention plutôt que d'attendre des résultats : noter un projet, prendre une résolution, faire une première démarche discrète. Les effets se verront plus tard dans le mois.",
   "Premier croissant":
-    "Les premiers pas d'une intention prennent forme, souvent avec quelques frictions ou doutes à surmonter avant que l'élan ne s'installe.",
+    "L'intention prend forme. C'est souvent une période de premiers pas, avec quelques doutes ou obstacles : envoyer un premier message, poser une première brique, tester une idée à petite échelle.",
   "Premier quartier":
-    "Un point de tension constructif : c'est le moment classique où des décisions et des ajustements s'imposent pour que le projet entamé à la nouvelle Lune continue d'avancer.",
+    "Un moment de décision. Les difficultés du projet commencé à la nouvelle Lune se montrent, et il faut souvent trancher ou ajuster : choisir entre deux options, corriger le tir, accélérer.",
   "Lune gibbeuse croissante":
-    "Une phase d'affinage et de patience : l'essentiel est en place, il reste à peaufiner avant l'aboutissement.",
+    "Une phase de finition. L'essentiel est en place, il reste à peaufiner : relire, vérifier, améliorer les détails avant de présenter le résultat.",
   "Pleine Lune":
-    "Un point culminant : ce qui a été semé environ deux semaines plus tôt arrive à maturité, se révèle ou se résout, souvent avec une phase plus intense sur le plan émotionnel.",
+    "Un point culminant. Ce qui a été lancé environ deux semaines plus tôt arrive à maturité, se révèle ou se règle. Les émotions sont souvent plus vives : c'est un bon moment pour voir clairement une situation, moins pour prendre une décision à chaud.",
   "Lune gibbeuse décroissante":
-    "Une phase de partage et de digestion : tirer les enseignements de ce qui vient de se conclure, transmettre ce qui a été appris.",
+    "Une phase de bilan et de partage. On tire les leçons de ce qui vient de se terminer, on remercie, on transmet ce qu'on a appris.",
   "Dernier quartier":
-    "Une phase de lâcher-prise et de tri : se défaire de ce qui ne sert plus avant le cycle suivant.",
+    "Une phase de tri. C'est le moment de se défaire de ce qui ne sert plus : ranger, clôturer un dossier, mettre fin à un engagement qui pèse.",
   "Dernier croissant":
-    "Une phase de repos et d'introspection, juste avant qu'un nouveau cycle ne commence : le moment le moins propice à initier quoi que ce soit de nouveau.",
+    "Une phase de repos, juste avant le cycle suivant. C'est le moment le moins propice pour commencer quelque chose de nouveau, et le plus adapté pour récupérer, réfléchir et préparer la suite.",
 };

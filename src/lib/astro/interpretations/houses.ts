@@ -11,84 +11,84 @@ export const HOUSE_META: HouseMeta[] = [
     name: "Maison I : Identité",
     keyword: "le moi, le corps, l'image donnée",
     paragraph:
-      "Maison angulaire la plus personnelle : la manière d'aborder le monde, l'apparence, les réflexes spontanés. Une planète ici pèse fortement sur la personnalité affichée. Vivre pleinement cette maison, c'est apprendre que l'image donnée au monde peut évoluer sans trahir qui l'on est en profondeur, la rigidifier revient à se figer dans un premier rôle.",
+      "La maison I décrit la façon spontanée d'aborder le monde : l'allure, le corps, les premières réactions face à une situation nouvelle. Une planète ici se voit tout de suite dans la personnalité, par exemple dans la manière de parler, de bouger ou de prendre sa place dans un groupe.",
   },
   {
     number: 2,
     name: "Maison II : Ressources",
     keyword: "l'argent, les valeurs, la sécurité matérielle",
     paragraph:
-      "Ce que l'on possède et la manière de le gagner, de le garder ou de le dépenser ; plus largement, l'échelle de valeurs personnelle et le rapport à la sécurité matérielle. Ici, la vraie difficulté est de distinguer la sécurité réelle, construite avec le temps, de la sécurité illusoire qu'on croit atteindre en accumulant sans jamais se sentir vraiment à l'abri.",
+      "La maison II concerne l'argent qu'on gagne, ce qu'on possède et ses compétences concrètes, mais aussi le sentiment de sa propre valeur. Une planète ici montre comment on gagne sa vie, comment on dépense, et ce qui donne un sentiment de sécurité matérielle.",
   },
   {
     number: 3,
     name: "Maison III : Communication",
     keyword: "la parole, la fratrie, l'entourage proche",
     paragraph:
-      "Les apprentissages du quotidien, la communication, les trajets courts, les frères et sœurs, l'environnement immédiat et les échanges intellectuels. Bien vécue, cette maison apprend à écouter autant qu'à parler, le risque, mal vécue, est de rester au niveau de l'échange superficiel sans jamais approfondir une conversation.",
+      "La maison III concerne le quotidien proche : parler, écrire, apprendre, les trajets courts, les frères et sœurs, les voisins. Une planète ici montre comment on communique et comment on apprend, par exemple à l'école ou dans les échanges de tous les jours.",
   },
   {
     number: 4,
     name: "Maison IV : Racines",
     keyword: "le foyer, la famille, les fondations",
     paragraph:
-      "Maison angulaire des racines : la famille d'origine, le sentiment de \"chez-soi\", l'héritage psychologique transmis. Souvent liée au parent le plus intériorisé. Grandir dans cette maison, c'est apprendre à faire la part entre l'héritage familial reçu et ce qu'on choisit consciemment d'en garder ou d'en transformer pour soi-même.",
+      "La maison IV concerne la famille, le foyer, les racines et la vie privée. Une planète ici montre ce dont on a besoin pour se sentir chez soi, ce qu'on a reçu de son enfance, et souvent comment on vit la seconde moitié de sa vie.",
   },
   {
     number: 5,
     name: "Maison V : Création",
     keyword: "le plaisir, la créativité, les enfants, l'amour ludique",
     paragraph:
-      "L'expression créative et personnelle : romance, plaisir, jeu, prise de risque assumée, enfants, tout ce qui relève de l'affirmation joyeuse de soi. La limite à surveiller ici est de confondre l'expression de soi avec le besoin d'être constamment validé·e, la vraie créativité s'épanouit aussi sans public.",
+      "La maison V concerne le plaisir, la créativité, l'amour, les loisirs et les enfants. Une planète ici montre ce qui rend joyeux, comment on séduit, comment on crée, et la place du jeu et de la prise de risque dans la vie.",
   },
   {
     number: 6,
     name: "Maison VI : Quotidien",
     keyword: "le travail, la santé, les routines",
     paragraph:
-      "L'organisation du quotidien : travail concret, service rendu, santé et habitudes corporelles, sens du détail utile. L'endroit où l'on \"met les mains dans le cambouis\". Le piège de cette maison est de se perdre dans le service rendu aux autres au point de négliger sa propre santé, ce que ça demande, c'est de prendre soin de soi avec la même rigueur que de son travail.",
+      "La maison VI concerne le travail quotidien, l'organisation, la santé et les habitudes. Une planète ici montre comment on travaille, quel cadre on supporte, comment le corps réagit au stress, et la façon de rendre service.",
   },
   {
     number: 7,
     name: "Maison VII : Relations",
     keyword: "le couple, les partenariats, les autres en face",
     paragraph:
-      "Maison angulaire de la relation à l'autre en position d'égal : couple, association, mais aussi adversaires déclarés. Souvent ce que l'on recherche (ou fuit) chez un partenaire. Ce qu'on cherche ou fuit chez l'autre y révèle souvent une part de soi non intégrée, il s'agit d'apprendre à reconnaître dans le partenaire un miroir plutôt qu'un simple complément.",
+      "La maison VII concerne le couple, les associations et toutes les relations en tête-à-tête, y compris les adversaires déclarés. Une planète ici montre ce qu'on recherche chez un partenaire et comment on vit l'engagement.",
   },
   {
     number: 8,
     name: "Maison VIII : Transformation",
     keyword: "l'intimité, les ressources partagées, les crises",
     paragraph:
-      "Ce qui échappe au contrôle direct : sexualité, argent des autres (héritage, crédit, fiscalité), deuil et transformation profonde. Une maison exigeante mais souvent riche en évolution. Ce qui se travaille ici, c'est d'accepter de perdre le contrôle par moments, en confiance, plutôt que de chercher à tout maîtriser dans un domaine qui, par nature, échappe à la volonté.",
+      "La maison VIII concerne l'intimité, la sexualité, l'argent partagé (héritage, crédit, conjoint) et les crises qui changent une vie. Une planète ici montre comment on vit la confiance, la perte et les grands changements.",
   },
   {
     number: 9,
     name: "Maison IX : Horizons",
     keyword: "les études supérieures, le voyage, la philosophie",
     paragraph:
-      "L'ouverture sur du plus grand : voyages lointains, études supérieures, croyances, quête de sens et de vérité. L'envie d'élargir sa carte du monde. Le risque ici est de confondre l'accumulation de savoirs ou de voyages avec une vraie transformation intérieure, l'enjeu est de laisser ce qu'on découvre réellement changer sa façon de voir, pas seulement l'élargir en surface.",
+      "La maison IX concerne les voyages lointains, les études supérieures, les croyances et la recherche de sens. Une planète ici montre ce qui élargit l'horizon : partir, apprendre, enseigner, ou construire sa propre vision du monde.",
   },
   {
     number: 10,
     name: "Maison X : Vocation",
     keyword: "la carrière, la réputation, le statut social",
     paragraph:
-      "Maison angulaire la plus \"publique\" : la vocation, la réussite visible, l'autorité, l'image sociale. Ce pour quoi on veut être reconnu dans le monde. Le piège de cette maison est de mesurer sa valeur uniquement à la réussite visible, tout l'apprentissage consiste à séparer l'accomplissement réel de la reconnaissance sociale qui, elle, reste toujours changeante.",
+      "La maison X concerne la carrière, la réputation et la place dans la société. Une planète ici montre le type de métier ou de rôle public qui convient, et la façon dont on vit l'ambition et l'autorité.",
   },
   {
     number: 11,
     name: "Maison XI : Réseau",
     keyword: "les amis, les projets collectifs, les idéaux",
     paragraph:
-      "Les cercles d'appartenance choisis : amitiés, groupes, réseaux, projets collectifs et idéaux d'avenir. Une maison tournée vers demain et vers la communauté. Ici, grandir consiste à choisir ses cercles d'appartenance en fonction de ce qu'on est vraiment, plutôt que du besoin de faire partie d'un groupe à tout prix.",
+      "La maison XI concerne les amis, les groupes, les réseaux et les projets d'avenir. Une planète ici montre le type d'amitiés qu'on recherche, la place qu'on prend dans un collectif, et les causes qui motivent.",
   },
   {
     number: 12,
     name: "Maison XII : Intériorité",
     keyword: "l'inconscient, le retrait, ce qui échappe au contrôle",
     paragraph:
-      "La maison la plus insaisissable : vie intérieure, inconscient, épreuves discrètes, spiritualité, besoin de retrait. Ce qui agit \"en coulisses\", parfois à l'insu de soi-même. Cette maison demande d'apprendre à honorer le besoin de retrait sans le vivre comme une fuite, ce qui se travaille dans l'ombre y nourrit souvent, en silence, tout ce qui se voit ailleurs dans le thème.",
+      "La maison XII concerne la vie intérieure, le besoin de solitude, les peurs cachées et l'aide aux autres. Une planète ici agit plutôt en coulisses : dans les rêves, l'intuition, le soin, la spiritualité ou les moments de retrait.",
   },
 ];
 
