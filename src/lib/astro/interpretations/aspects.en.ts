@@ -10,7 +10,7 @@ export const ASPECT_META_EN: Record<AspectKey, AspectMeta> = {
     connector: "merge closely with",
     transitConnector: "merges closely with",
     description:
-      "The two energies fuse into a single point: they act together, for better or worse, with little ability to distinguish one from the other.",
+      "The two planets sit at the same spot in the sky. Their functions blend and always act together. For example, with Venus and Mars conjunct, loving and desiring go hand in hand. It is a strong point of the chart, easy or hard depending on the planets involved, but never unnoticed.",
   },
   opposition: {
     name: "Opposition",
@@ -20,7 +20,7 @@ export const ASPECT_META_EN: Record<AspectKey, AspectMeta> = {
     connector: "pull against",
     transitConnector: "pulls against",
     description:
-      "The two energies face each other and each pull toward an opposite pole: fruitful tension if approached consciously and balanced, a tug-of-war if left unmanaged.",
+      "The two planets face each other across the sky. You feel pulled between two needs that seem incompatible, and often swing from one to the other. Sometimes one side is lived through other people, for example a partner who expresses what you do not dare to. The goal is not to pick a side but to find a balance between the two.",
   },
   square: {
     name: "Square",
@@ -30,7 +30,7 @@ export const ASPECT_META_EN: Record<AspectKey, AspectMeta> = {
     connector: "rub against",
     transitConnector: "rubs against",
     description:
-      "A dynamic friction, often experienced as an inner obstacle or clash: the most formative aspect of the zodiac when worked with rather than avoided.",
+      "The two planets form a 90-degree angle. Their needs clash, creating a tension often felt as a block, a frustration or a recurring conflict. It is also the strongest drive to act and grow: what you work through here often becomes a real skill over time.",
   },
   trine: {
     name: "Trine",
@@ -40,7 +40,7 @@ export const ASPECT_META_EN: Record<AspectKey, AspectMeta> = {
     connector: "flow easily with",
     transitConnector: "flows easily with",
     description:
-      "A smooth, natural flow between the two energies: a talent that's almost a given, with the risk, if one isn't careful, of never bothering to develop it further.",
+      "The two planets form a 120-degree angle. They get along naturally, and what they represent works without effort, like a talent. The downside is that you may not notice it, or never develop it because it all feels given.",
   },
   sextile: {
     name: "Sextile",
@@ -50,7 +50,7 @@ export const ASPECT_META_EN: Record<AspectKey, AspectMeta> = {
     connector: "harmonize with",
     transitConnector: "harmonizes with",
     description:
-      "An opportunity for collaboration between the two energies, which needs a bit of initiative to fully materialize: less automatic than the trine, but just as promising.",
+      "The two planets form a 60-degree angle. They can work well together, provided you make a small effort to seize the opportunity. It is an ease that needs a nudge: a talent you have to choose to cultivate.",
   },
   quincunx: {
     name: "Quincunx",
@@ -60,7 +60,7 @@ export const ASPECT_META_EN: Record<AspectKey, AspectMeta> = {
     connector: "struggle to adjust to",
     transitConnector: "struggles to adjust to",
     description:
-      "Two logics that seemingly have nothing in common and must find a constant adjustment, often at the cost of small sacrifices or repeated adaptations.",
+      "The two planets form a 150-degree angle. They speak two different languages and do not understand each other spontaneously. You must keep adjusting between them, which can bring fatigue or a vague unease, until you find a practical arrangement that suits both.",
   },
   "semi-sextile": {
     name: "Semi-sextile",
@@ -70,7 +70,7 @@ export const ASPECT_META_EN: Record<AspectKey, AspectMeta> = {
     connector: "brush against",
     transitConnector: "brushes against",
     description:
-      "A discreet, neighborly contact, linking two areas of life without much friction or much flow, more a nuance than a major theme.",
+      "The two planets form a 30-degree angle. It is a discreet link between two neighbouring areas, neither really easy nor really hard. It is a nuance of the chart rather than a major point.",
   },
   "semi-square": {
     name: "Semi-square",
@@ -80,7 +80,7 @@ export const ASPECT_META_EN: Record<AspectKey, AspectMeta> = {
     connector: "mildly irritate",
     transitConnector: "mildly irritates",
     description:
-      "A minor but real friction, like a small pebble in the shoe: rarely blocking on its own, but worth noting if it overlaps with other tensions in the chart.",
+      "The two planets form a 45-degree angle. It is a small irritation, like a pebble in your shoe. On its own it weighs little; it matters mostly when it joins other tensions in the chart.",
   },
   sesquiquadrate: {
     name: "Sesquiquadrate",
@@ -90,6 +90,6 @@ export const ASPECT_META_EN: Record<AspectKey, AspectMeta> = {
     connector: "create a low-grade friction with",
     transitConnector: "creates a low-grade friction with",
     description:
-      "An underlying tension, less obvious than a square but persistent, that often takes several attempts before finding a satisfying adjustment.",
+      "The two planets form a 135-degree angle. It is a background tension, less visible than a square but persistent. It often takes several attempts to find the right way to handle it.",
   },
 };

@@ -350,6 +350,11 @@ export function describeHouseOverlay(
   return `${planet.name} de ${guestLabel} tombe dans la maison ${houseNumber} de ${hostLabel} (${house.name}). ${placementText} Concrètement, cela se joue dans le quotidien ${deContract(house.keyword)} chez ${hostLabel} : ${guestLabel} a tendance à apporter exactement cette énergie dans ce domaine de sa vie.`;
 }
 
+/** Met en minuscule la première lettre d'un texte inséré après deux-points. */
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 export function describeAspect(
   aspect: Aspect | SynastryAspect,
   context: "natal" | "synastry" | "composite" = "natal",
@@ -377,10 +382,10 @@ export function describeAspect(
     const objectB = context === "synastry" ? `the second person's ${nameB}` : nameB;
     const relationSuffix = context === "composite" ? ", in your relationship's composite chart" : "";
     const pairTheme = suppressRomantic ? undefined : getPairThemeEn(keyA, keyB);
-    const themeSentence = pairTheme ? ` Underlying theme: ${pairTheme}` : "";
+    const themeSentence = pairTheme ? ` Underlying theme: ${lowerFirst(pairTheme)}` : "";
     const nameLower = meta.name.toLowerCase();
     const article = /^[aeiou]/i.test(nameLower) ? "an" : "a";
-    return `${subjectA} ${meta.transitConnector} ${objectB}${relationSuffix} (gap to exact: ${gap}°). Astrologers call this ${article} ${nameLower} (${meta.symbol}): ${meta.description}${themeSentence}`;
+    return `${subjectA} ${meta.transitConnector} ${objectB}${relationSuffix} (gap to exact: ${gap}°). Astrologers call this ${article} ${nameLower} (${meta.symbol}). ${meta.description}${themeSentence}`;
   }
 
   const subjectA =
@@ -392,10 +397,10 @@ export function describeAspect(
   const relationSuffix = context === "composite" ? ", dans le thème composite de votre relation" : "";
 
   const pairTheme = suppressRomantic ? undefined : getPairTheme(keyA, keyB);
-  const themeSentence = pairTheme ? ` Thème de fond : ${pairTheme}` : "";
+  const themeSentence = pairTheme ? ` Thème de fond : ${lowerFirst(pairTheme)}` : "";
   const article = meta.genderFr === "f" ? "une" : "un";
 
-  return `${subjectA} ${joinConnector(meta.transitConnector, objectB)}${relationSuffix} (écart à l'exact : ${gap}°). Les astrologues appellent cela ${article} ${meta.name.toLowerCase()} (${meta.symbol}) : ${meta.description}${themeSentence}`;
+  return `${subjectA} ${joinConnector(meta.transitConnector, objectB)}${relationSuffix} (écart à l'exact : ${gap.replace(".", ",")}°). Les astrologues appellent cela ${article} ${meta.name.toLowerCase()} (${meta.symbol}). ${meta.description}${themeSentence}`;
 }
 
 /**
@@ -418,13 +423,13 @@ export function describeTransitAspect(aspect: TransitAspect, locale: Locale = "f
       ? "The aspect is tightening: its influence is building over the coming days."
       : "The aspect is loosening: its influence was stronger a few days ago and is now fading.";
     const pairTheme = getPairThemeEn(aspect.transitingPlanet, aspect.natalPoint);
-    const themeSentence = pairTheme ? ` Underlying theme: ${pairTheme}` : "";
+    const themeSentence = pairTheme ? ` Underlying theme: ${lowerFirst(pairTheme)}` : "";
     const orbClause = omitOrb ? "" : ` (orb: ${gap}°)`;
     const nameLower = meta.name.toLowerCase();
     const article = /^[aeiou]/i.test(nameLower) ? "an" : "a";
     const manifestation = TRANSIT_MANIFESTATIONS_EN[aspect.transitingPlanet]?.[meta.tone];
     const manifestationSentence = manifestation ? ` Concretely, this can look like: ${manifestation}` : "";
-    return `Transiting ${transitName} ${meta.transitConnector} your natal ${natalName}${orbClause}. Astrologers call this ${article} ${nameLower} (${meta.symbol}): ${meta.description}${themeSentence} ${timing}${manifestationSentence}`;
+    return `Transiting ${transitName} ${meta.transitConnector} your natal ${natalName}${orbClause}. Astrologers call this ${article} ${nameLower} (${meta.symbol}). ${meta.description}${themeSentence} ${timing}${manifestationSentence}`;
   }
 
   const timing = aspect.applying
@@ -432,15 +437,15 @@ export function describeTransitAspect(aspect: TransitAspect, locale: Locale = "f
     : "L'aspect se relâche : son influence était plus forte il y a quelques jours et s'estompe désormais.";
 
   const pairTheme = getPairTheme(aspect.transitingPlanet, aspect.natalPoint);
-  const themeSentence = pairTheme ? ` Thème de fond : ${pairTheme}` : "";
+  const themeSentence = pairTheme ? ` Thème de fond : ${lowerFirst(pairTheme)}` : "";
 
-  const orbClause = omitOrb ? "" : ` (écart à l'exact : ${gap}°)`;
+  const orbClause = omitOrb ? "" : ` (écart à l'exact : ${gap.replace(".", ",")}°)`;
   const article = meta.genderFr === "f" ? "une" : "un";
   const manifestation = TRANSIT_MANIFESTATIONS[aspect.transitingPlanet]?.[meta.tone];
   const manifestationSentence = manifestation ? ` Concrètement, ça peut se traduire par : ${manifestation}` : "";
   return `${transitName} en transit ${meta.transitConnector} votre ${natalName} natal${
     PLANET_GENDER_FR[aspect.natalPoint] === "f" ? "e" : ""
-  }${orbClause}. Les astrologues appellent cela ${article} ${meta.name.toLowerCase()} (${meta.symbol}) : ${meta.description}${themeSentence} ${timing}${manifestationSentence}`;
+  }${orbClause}. Les astrologues appellent cela ${article} ${meta.name.toLowerCase()} (${meta.symbol}). ${meta.description}${themeSentence} ${timing}${manifestationSentence}`;
 }
 
 /** Aspect entre une planète en transit (aujourd'hui) et un point du thème composite d'un couple. */
@@ -463,25 +468,25 @@ export function describeCompositeTransitAspect(aspect: TransitAspect, locale: Lo
       ? "The aspect is tightening: its influence is building over the coming days for the relationship."
       : "The aspect is loosening: its influence was stronger a few days ago and is now fading.";
     const pairTheme = suppressRomantic ? undefined : getPairThemeEn(aspect.transitingPlanet, aspect.natalPoint);
-    const themeSentence = pairTheme ? ` Underlying theme: ${pairTheme}` : "";
+    const themeSentence = pairTheme ? ` Underlying theme: ${lowerFirst(pairTheme)}` : "";
     const nameLower = meta.name.toLowerCase();
     const article = /^[aeiou]/i.test(nameLower) ? "an" : "a";
     const manifestation = TRANSIT_MANIFESTATIONS_COMPOSITE_EN[aspect.transitingPlanet]?.[meta.tone];
     const manifestationSentence = manifestation ? ` Concretely, for the relationship this can look like: ${manifestation}` : "";
-    return `Transiting ${transitName} ${meta.transitConnector} the ${compositeName} of your relationship's composite chart (orb: ${gap}°). Astrologers call this ${article} ${nameLower} (${meta.symbol}): ${meta.description}${themeSentence} ${timing}${manifestationSentence}`;
+    return `Transiting ${transitName} ${meta.transitConnector} the ${compositeName} of your relationship's composite chart (orb: ${gap}°). Astrologers call this ${article} ${nameLower} (${meta.symbol}). ${meta.description}${themeSentence} ${timing}${manifestationSentence}`;
   }
 
   const timing = aspect.applying
     ? "L'aspect se resserre : son influence monte en puissance dans les prochains jours pour la relation."
     : "L'aspect se relâche : son influence était plus forte il y a quelques jours et s'estompe désormais.";
   const pairTheme = suppressRomantic ? undefined : getPairTheme(aspect.transitingPlanet, aspect.natalPoint);
-  const themeSentence = pairTheme ? ` Thème de fond : ${pairTheme}` : "";
+  const themeSentence = pairTheme ? ` Thème de fond : ${lowerFirst(pairTheme)}` : "";
   const article = meta.genderFr === "f" ? "une" : "un";
   const manifestation = TRANSIT_MANIFESTATIONS_COMPOSITE[aspect.transitingPlanet]?.[meta.tone];
   const manifestationSentence = manifestation ? ` Concrètement, pour la relation, ça peut se traduire par : ${manifestation}` : "";
 
   const compositeObject = `${frArticle(aspect.natalPoint, compositeName)}${compositeName}`;
-  return `${transitName} en transit ${joinConnector(meta.transitConnector, compositeObject)} du thème composite de votre relation (écart à l'exact : ${gap}°). Les astrologues appellent cela ${article} ${meta.name.toLowerCase()} (${meta.symbol}) : ${meta.description}${themeSentence} ${timing}${manifestationSentence}`;
+  return `${transitName} en transit ${joinConnector(meta.transitConnector, compositeObject)} du thème composite de votre relation (écart à l'exact : ${gap.replace(".", ",")}°). Les astrologues appellent cela ${article} ${meta.name.toLowerCase()} (${meta.symbol}). ${meta.description}${themeSentence} ${timing}${manifestationSentence}`;
 }
 
 /** Aspect de synastrie réactivé aujourd'hui par un transit sur le point natal de l'un des deux partenaires. */
@@ -531,7 +536,7 @@ export function describeActivatedSynastryAspect(
     ? ` Concrètement, entre vous deux, ça peut se traduire par : ${manifestation}`
     : " C'est le moment où cette dynamique entre vous deux a le plus de chances de se manifester concrètement.";
   const personObject = `${personArticle}${personName} de ${personLabel}`;
-  return `La dynamique ${synMeta.name.toLowerCase()} (${synMeta.symbol}) entre ${personArticle}${personName} de ${personLabel} et ${partnerArticle}${partnerName} de ${partnerLabel} s'active aujourd'hui : ${transitPlanetName} en transit ${joinConnector(transitMeta.transitConnector, personObject)} (écart à l'exact : ${gap}°), ${transitArticle} ${transitMeta.name.toLowerCase()} (${transitMeta.symbol}) en langage astrologique.${themeSentence}${manifestationSentence}`;
+  return `La dynamique ${synMeta.name.toLowerCase()} (${synMeta.symbol}) entre ${personArticle}${personName} de ${personLabel} et ${partnerArticle}${partnerName} de ${partnerLabel} s'active aujourd'hui : ${transitPlanetName} en transit ${joinConnector(transitMeta.transitConnector, personObject)} (écart à l'exact : ${gap.replace(".", ",")}°), ${transitArticle} ${transitMeta.name.toLowerCase()} (${transitMeta.symbol}) en langage astrologique.${themeSentence}${manifestationSentence}`;
 }
 
 export function describeAstroCartoLine(planet: PointKey, type: LineTypeKey, locale: Locale = "fr"): string {
