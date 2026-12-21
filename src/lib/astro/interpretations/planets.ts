@@ -174,9 +174,9 @@ export const PLANET_META: Record<PointKey, PlanetMeta> = {
   vertex: {
     name: "Vertex",
     symbol: "Vx",
-    keyword: "les rencontres qui semblent écrites, les liens qu'on n'a pas vus venir",
+    keyword: "les rencontres imprévues qui changent une trajectoire",
     essence:
-      "Le Vertex est un point calculé, pas une planète : parfois décrit comme un « second Descendant », il marque un endroit du thème lié aux rencontres qui paraissent relever du destin plus que du choix. En synastrie, un contact entre le Vertex de l'un et une planète personnelle ou l'Ascendant de l'autre est souvent noté comme un signe de lien marquant, presque inévitable.",
+      "Le Vertex est un point calculé, pas une planète : parfois décrit comme un « second Descendant », il marque un endroit du thème lié aux rencontres qu'on n'a pas cherchées mais qui changent une trajectoire. En synastrie, un contact entre le Vertex de l'un et une planète personnelle ou l'Ascendant de l'autre est souvent noté comme un signe de lien marquant, presque inévitable.",
     keySpeed: "point calculé, ne se déplace pas dans le ciel",
   },
   partMarriage: {

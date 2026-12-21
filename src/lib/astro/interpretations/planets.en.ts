@@ -141,9 +141,9 @@ export const PLANET_META_EN: Record<PointKey, PlanetMeta> = {
   vertex: {
     name: "Vertex",
     symbol: "Vx",
-    keyword: "meetings that feel fated, connections nobody saw coming",
+    keyword: "unplanned meetings that change your course",
     essence:
-      "The Vertex is a calculated point, not a planet: sometimes described as a \"second Descendant,\" it marks a spot in the chart tied to encounters that feel more like fate than choice. In synastry, a contact between one person's Vertex and the other's personal planets or Ascendant is often noted as a sign of a marking, almost unavoidable-feeling connection.",
+      "The Vertex is a calculated point, not a planet: sometimes described as a \"second Descendant,\" it marks a spot in the chart tied to encounters you did not seek but that change your course. In synastry, a contact between one person's Vertex and the other's personal planets or Ascendant is often noted as a sign of a marking, almost unavoidable-feeling connection.",
     keySpeed: "a calculated point, doesn't move across the sky",
   },
   partMarriage: {

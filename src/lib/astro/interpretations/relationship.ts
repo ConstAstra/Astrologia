@@ -50,11 +50,11 @@ const RELATIONSHIP_PLANET_NOTES: Record<RelationshipType, Partial<Record<PointKe
     saturn:
       "Cet aspect touche la solidité du lien dans la durée, moins l'étincelle du début que ce qui permet à un couple de tenir une fois l'enthousiasme initial retombé, souvent ce qui distingue une relation construite pour durer d'un simple emballement.",
     northNode:
-      "Cet aspect touche la dimension de destin ressentie dans la rencontre, l'impression que cette relation n'est pas arrivée par hasard, qu'elle pousse chacun·e vers une direction de vie qu'il ou elle n'aurait pas prise seul·e.",
+      "Cet aspect touche l'impression que cette relation fait avancer chacun·e dans sa vie : on se sent poussé vers des choix qu'on n'aurait pas faits seul·e, par exemple changer de ville, de métier ou de façon de voir les choses.",
     juno:
       "Cet aspect touche directement la nature de l'engagement entre vous, ce dont chacun·e a besoin pour se sentir vraiment lié·e plutôt que juste attiré·e, un contact marqué ici est souvent lu comme un signe de partenariat durable, au-delà de la simple alchimie du début.",
     vertex:
-      "Cet aspect touche la dimension de rencontre marquante, presque écrite d'avance, un contact avec le Vertex de l'autre est souvent noté comme le signe d'un lien qui ne laisse personne indifférent, pour le meilleur comme pour ce qu'il faudra apprendre à traverser ensemble.",
+      "Cet aspect touche le côté marquant de la rencontre : un contact avec le Vertex de l'autre est souvent noté quand une relation change le cours d'une vie, par exemple en entraînant un déménagement ou un changement de métier. Pour le meilleur, ou pour ce qu'il faudra apprendre à traverser ensemble.",
     partMarriage:
       "Cet aspect touche directement la Part du Mariage, le point qui représente l'engagement durable dans sa version la plus littérale, un contact marqué ici est un signe classique de potentiel d'union à long terme entre vous.",
   },
@@ -90,7 +90,7 @@ const RELATIONSHIP_PLANET_NOTES: Record<RelationshipType, Partial<Record<PointKe
     jupiter:
       "Cet aspect touche les opportunités que cette collaboration peut ouvrir, souvent le signe que travailler ensemble sert les deux carrières, pas seulement le projet en cours.",
     northNode:
-      "Cet aspect touche le sentiment que cette collaboration arrive au bon moment, presque comme une opportunité destinée à faire avancer quelque chose d'important pour l'un·e ou l'autre.",
+      "Cet aspect touche le sentiment que cette collaboration arrive au bon moment, comme une occasion de faire avancer quelque chose d'important pour l'un·e ou l'autre.",
   },
 };
 
