@@ -8,7 +8,7 @@ export function Card({
 }: HTMLAttributes<HTMLDivElement> & { children: ReactNode; interactive?: boolean }) {
   return (
     <div
-      className={`rounded-2xl border border-border-soft bg-surface shadow-[inset_0_1px_0_0_#ffffff14,0_12px_32px_-20px_#00000080] backdrop-blur-sm ${interactive ? "tile-interactive cursor-pointer" : ""} ${className}`}
+      className={`rounded-2xl border border-border-soft bg-surface bg-[image:linear-gradient(180deg,#ffffff0d,transparent_45%)] shadow-[inset_0_1px_0_0_#ffffff1a,0_16px_40px_-24px_#00000099] backdrop-blur-sm ${interactive ? "tile-interactive cursor-pointer" : ""} ${className}`}
       {...rest}
     >
       {children}
