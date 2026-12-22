@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
-import { Card, Eyebrow } from "@/components/ui/Card";
+import { grimoireBody, grimoireDisplay } from "./grimoire-fonts";
+import { GrimoireCorner, GrimoireDivider } from "./GrimoireEmblems";
 import { playGrimoireChime } from "@/lib/sound/grimoire-chime";
 
 type Locale = "fr" | "en";
@@ -73,12 +74,21 @@ export function GrimoireBookIntro({
   }
 
   return (
-    <Card className="overflow-hidden p-6">
-      <Eyebrow>{title}</Eyebrow>
-      <p className="mt-1 text-xs text-muted/70">{subtitle}</p>
+    <div className={`grimoire ${grimoireDisplay.variable} ${grimoireBody.variable}`}>
+     <div className="grimoire-frame">
+      <GrimoireCorner className="grimoire-corner left-2 top-2" />
+      <GrimoireCorner className="grimoire-corner right-2 top-2 rotate-90" />
+      <GrimoireCorner className="grimoire-corner bottom-2 right-2 rotate-180" />
+      <GrimoireCorner className="grimoire-corner bottom-2 left-2 -rotate-90" />
+      <header className="relative px-6 pt-9 text-center sm:px-12">
+        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.32em] text-gold-strong/90">Grimoire</p>
+        <h2 className="grimoire-title mt-2 text-balance text-4xl sm:text-5xl">{title}</h2>
+        <p className="mx-auto mt-3 max-w-xl text-balance text-sm text-muted">{subtitle}</p>
+        <GrimoireDivider className="mx-auto mt-5 h-3.5 w-60 text-gold-strong" />
+      </header>
 
-      <div className="mt-8 flex flex-col items-center py-6">
-        <div className="grimoire-book-wrap relative" style={{ width: 200, height: 264 }}>
+      <div className="relative flex flex-col items-center px-6 pb-12 pt-10">
+        <div className="grimoire-book-wrap relative" style={{ width: 220, height: 292 }}>
           <div
             className={`grimoire-ambient-glow pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full ${opening ? "is-open" : ""}`}
             style={{ background: "radial-gradient(circle, #f2b79955 0%, #e8935f22 45%, transparent 72%)" }}
@@ -108,13 +118,33 @@ export function GrimoireBookIntro({
                 boxShadow: "0 20px 55px -14px #00000095, inset 0 0 0 1px #00000060",
               }}
             >
-              <div className="pointer-events-none absolute inset-[10px] rounded-[5px] border border-gold/30" aria-hidden="true" />
-              <svg viewBox="0 0 48 48" fill="none" className="h-11 w-11 text-gold-strong drop-shadow-[0_0_10px_#e8935f55]" aria-hidden="true">
-                <circle cx="24" cy="24" r="16" stroke="currentColor" strokeWidth="1.1" />
-                <path d="M24 2v44M2 24h44M8 8l32 32M40 8 8 40" stroke="currentColor" strokeWidth="0.8" opacity="0.6" />
-                <circle cx="24" cy="24" r="3.4" fill="currentColor" />
+              <div className="pointer-events-none absolute inset-[10px] rounded-[5px] border border-gold/35" aria-hidden="true" />
+              <div className="pointer-events-none absolute inset-[15px] rounded-[3px] border border-gold/15" aria-hidden="true" />
+              <GrimoireCorner className="pointer-events-none absolute left-[14px] top-[14px] h-6 w-6 text-gold-strong/70" />
+              <GrimoireCorner className="pointer-events-none absolute right-[14px] top-[14px] h-6 w-6 rotate-90 text-gold-strong/70" />
+              <GrimoireCorner className="pointer-events-none absolute bottom-[14px] right-[14px] h-6 w-6 rotate-180 text-gold-strong/70" />
+              <GrimoireCorner className="pointer-events-none absolute bottom-[14px] left-[14px] h-6 w-6 -rotate-90 text-gold-strong/70" />
+              <svg viewBox="0 0 96 96" fill="none" className="h-24 w-24 text-gold-strong drop-shadow-[0_0_14px_#e8935f66]" aria-hidden="true">
+                <circle cx="48" cy="48" r="44" stroke="currentColor" strokeWidth="0.8" opacity="0.55" />
+                <circle cx="48" cy="48" r="36" stroke="currentColor" strokeWidth="1.1" />
+                {Array.from({ length: 12 }, (_, i) => {
+                  const a = (i * Math.PI) / 6;
+                  return (
+                    <line
+                      key={i}
+                      x1={Math.round((48 + 36 * Math.cos(a)) * 100) / 100}
+                      y1={Math.round((48 + 36 * Math.sin(a)) * 100) / 100}
+                      x2={Math.round((48 + 44 * Math.cos(a)) * 100) / 100}
+                      y2={Math.round((48 + 44 * Math.sin(a)) * 100) / 100}
+                      stroke="currentColor"
+                      strokeWidth="0.8"
+                    />
+                  );
+                })}
+                <path d="M48 20 L52 44 L76 48 L52 52 L48 76 L44 52 L20 48 L44 44 Z" stroke="currentColor" strokeWidth="1" />
+                <circle cx="48" cy="48" r="3.2" fill="currentColor" />
               </svg>
-              <p className="font-display text-lg uppercase tracking-[0.22em] text-gold-strong">{t.coverTitle}</p>
+              <p className="grimoire-title text-3xl !text-gold-strong">{t.coverTitle}</p>
               <div
                 className={`grimoire-clasp absolute right-[-6px] top-1/2 h-11 w-4 -translate-y-1/2 rounded-[3px] ${opening ? "opacity-0 transition-opacity duration-200" : ""}`}
                 style={{ background: "linear-gradient(180deg, #f2b799, #e8935f)", boxShadow: "0 0 0 1px #00000050" }}
@@ -145,8 +175,9 @@ export function GrimoireBookIntro({
           </div>
         </div>
 
-        <p className="mt-6 text-xs text-muted">{t.hint}</p>
+        <p className="mt-8 text-xs uppercase tracking-[0.24em] text-gold-strong/80">{t.hint}</p>
       </div>
-    </Card>
+     </div>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, Eyebrow } from "@/components/ui/Card";
+import { grimoireBody, grimoireDisplay } from "./grimoire-fonts";
 import { GrimoireReveal } from "./GrimoireReveal";
 import { GrimoireBookIntro } from "./GrimoireBookIntro";
 import type { ChartDomains } from "@/lib/astro/interpretations/chart-domains";
@@ -62,10 +62,15 @@ export function GrimoireOpeningReveal({
 
   if (phase === "pending") {
     return (
-      <Card className="overflow-hidden p-6">
-        <Eyebrow>{title}</Eyebrow>
-        <p className="mt-1 text-xs text-muted/70">{subtitle}</p>
-      </Card>
+      <div className={`grimoire ${grimoireDisplay.variable} ${grimoireBody.variable}`}>
+        <div className="grimoire-frame min-h-[34rem]">
+          <header className="relative px-6 pt-9 text-center sm:px-12">
+            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.32em] text-gold-strong/90">Grimoire</p>
+            <h2 className="grimoire-title mt-2 text-balance text-4xl sm:text-5xl">{title}</h2>
+            <p className="mx-auto mt-3 max-w-xl text-balance text-sm text-muted">{subtitle}</p>
+          </header>
+        </div>
+      </div>
     );
   }
 

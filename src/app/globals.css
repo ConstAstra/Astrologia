@@ -847,3 +847,243 @@ body {
   background-clip: text;
   color: transparent;
 }
+
+/* --- Grimoire de synthèse (components/dashboard/GrimoireReveal) ---
+   Un livre dans l'appli : reliure sombre bordée d'or, page de vélin nuit,
+   typographie de livre (Cormorant + EB Garamond), lettrine dorée. Les
+   couleurs dérivent des tokens, donc suivent les modes jour et nuit. */
+.grimoire {
+  --g-ink: color-mix(in srgb, var(--foreground) 90%, transparent);
+  --g-leaf: linear-gradient(135deg, var(--gold-strong), var(--gold) 45%, var(--violet));
+  --g-cover: color-mix(in srgb, var(--background) 70%, #000);
+  --g-paper: color-mix(in srgb, var(--background-elevated) 88%, var(--gold) 4%);
+}
+.grimoire-frame {
+  position: relative;
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 60%),
+    radial-gradient(80% 60% at 100% 110%, color-mix(in srgb, var(--violet) 14%, transparent), transparent 70%),
+    var(--g-cover);
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  box-shadow:
+    inset 0 0 0 6px color-mix(in srgb, var(--g-cover) 100%, transparent),
+    inset 0 0 0 7px color-mix(in srgb, var(--gold) 22%, transparent),
+    0 40px 80px -40px #000000c0;
+  overflow: hidden;
+}
+.grimoire-corner {
+  position: absolute;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: color-mix(in srgb, var(--gold-strong) 75%, transparent);
+  pointer-events: none;
+}
+.grimoire-title,
+.grimoire-chapter-title {
+  font-family: var(--font-grimoire-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+.grimoire-chapter-title {
+  background: var(--g-leaf);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+/* Sommaire */
+.grimoire-toc {
+  scrollbar-width: none;
+}
+.grimoire-toc::-webkit-scrollbar {
+  display: none;
+}
+.grimoire-toc-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--border-soft);
+  padding: 0.45rem 1rem 0.45rem 0.45rem;
+  color: var(--muted);
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+.grimoire-toc-item:hover {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--gold) 40%, transparent);
+}
+.grimoire-toc-item.is-active {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+}
+.grimoire-numeral {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  font-family: var(--font-grimoire-display), Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--gold-strong);
+  transition: background 180ms ease, color 180ms ease;
+}
+.grimoire-toc-item.is-active .grimoire-numeral {
+  background: var(--g-leaf);
+  color: #2b1710;
+  border-color: transparent;
+}
+@media (min-width: 1024px) {
+  .grimoire-toc-item {
+    border-radius: 1rem;
+    border-color: transparent;
+    padding: 0.6rem 0.75rem;
+  }
+  .grimoire-toc-item.is-active {
+    border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  }
+}
+
+/* Page */
+.grimoire-page {
+  position: relative;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(90% 50% at 50% 0%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 70%),
+    var(--g-paper);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  box-shadow: inset 0 1px 0 0 #ffffff14, 0 24px 50px -30px #000000b0;
+}
+.grimoire-page::before {
+  /* reliure : légère ombre sur le bord gauche de la page */
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2.5rem;
+  border-radius: 1.25rem 0 0 1.25rem;
+  background: linear-gradient(90deg, #00000033, transparent);
+  pointer-events: none;
+}
+.grimoire-emblem [pathLength]:not([stroke-dasharray]) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: grimoire-draw 1400ms 120ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.grimoire-emblem {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 45%, transparent));
+}
+@keyframes grimoire-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.grimoire-body {
+  font-family: var(--font-grimoire-body), Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: var(--g-ink);
+  hyphens: auto;
+  text-wrap: pretty;
+}
+.grimoire-body > p + p {
+  margin-top: 1.1em;
+  text-indent: 1.4em;
+}
+.grimoire-body > p:first-child::first-letter {
+  float: left;
+  font-family: var(--font-grimoire-display), Georgia, serif;
+  font-weight: 700;
+  font-size: 4.1em;
+  line-height: 0.82;
+  margin: 0.08em 0.12em 0 0;
+  padding: 0.06em 0.1em 0.02em;
+  border-radius: 0.12em;
+  background: var(--g-leaf);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.grimoire-placement {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.grimoire-tip {
+  /* surligneur discret plutôt qu'une boîte : le conseil reste dans la phrase */
+  background: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--sage) 24%, transparent) 58%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--foreground);
+}
+.grimoire-tip-label {
+  text-transform: lowercase;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--sage);
+  margin-right: 0.3em;
+  white-space: nowrap;
+}
+.grimoire-tip-label::after {
+  content: " ·";
+}
+.grimoire-placement {
+  hyphens: manual;
+}
+
+/* Navigation entre chapitres */
+.grimoire-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border-soft);
+  padding: 0.75rem 1.1rem;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+.grimoire-nav:hover {
+  border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+}
+.grimoire-nav.is-next {
+  align-items: flex-start;
+}
+@media (min-width: 640px) {
+  .grimoire-nav.is-next {
+    align-items: flex-end;
+  }
+}
+.grimoire-nav-hint {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+.grimoire-nav-title {
+  font-family: var(--font-grimoire-display), Georgia, serif;
+  font-style: italic;
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--gold-strong);
+}
+.grimoire-nav-end {
+  font-family: var(--font-grimoire-display), Georgia, serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .grimoire-emblem [pathLength]:not([stroke-dasharray]) {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
