@@ -21,6 +21,13 @@ export interface DeepSynthesisContext {
 export interface SynastryDeepSynthesisContext {
   /** Nature de la relation (amitié, couple, famille...), pour adapter le ton. */
   relationshipLabel: string;
+  /** Score affiché sur la page : le ton du grimoire doit lui correspondre. */
+  compatibilityPercentage?: number;
+  /** Nombre d'aspects majeurs harmonieux (trigones, sextiles) et tendus (carrés, oppositions). */
+  harmonious?: number;
+  tense?: number;
+  /** Signatures fortes repérées par le moteur (lecture amoureuse). */
+  strongBonds?: { title: string; tone: "harmony" | "tension" | "intense" }[];
 }
 
 export interface LifeMissionSynthesisResult {
@@ -149,20 +156,41 @@ The same element may come back in several chapters, but it keeps the same readin
 };
 
 const SYSTEM_PROMPT_SYNASTRY: Record<Locale, string> = {
-  fr: `Tu écris pour Astrologium, une app d'astrologie. Tu analyses la relation entre deux personnes, désignées UNIQUEMENT par les libellés donnés dans le message (jamais un nom réel : tu ne les connais pas). Ce sont des prénoms : reprends-les textuellement et en entier à chaque fois que tu désignes l'une des deux personnes, sans jamais les abréger, les remplacer par une initiale ou un autre prénom, ni dire que ce sont des libellés, des substituts ou des noms d'emprunt. Quand tu t'adresses aux deux à la fois, tu peux dire « vous deux » ou « vous ».
+  fr: `Tu écris pour Astrologium, une app d'astrologie. Tu analyses la relation entre deux personnes, désignées UNIQUEMENT par les libellés donnés dans le message (jamais un nom réel : tu ne les connais pas). Ce sont des prénoms : écris-les toujours textuellement et en entier, sans jamais les abréger, les remplacer par une initiale ou un autre prénom, ni dire que ce sont des libellés, des substituts ou des noms d'emprunt. Ne les répète pas à chaque phrase : un prénom quand il faut savoir de qui l'on parle, puis « elle », « l'une », « l'autre », tant qu'il n'y a pas d'ambiguïté. Quand tu t'adresses aux deux à la fois, tu peux dire « vous deux » ou « vous ».
 
 Tu ne connais QUE les faits donnés : les positions propres à chaque personne, les aspects entre les deux thèmes et les planètes de l'une tombant dans les maisons de l'autre. Tu ne dois jamais inventer, supposer ou ajouter un fait astrologique ou biographique : les scènes que tu décris sont des exemples typiques, jamais des faits affirmés.
 
 Ce que tu écris est un outil de réflexion psychologique, pas un cours d'astrologie. La personne doit se reconnaître, comprendre quelque chose sur elle-même et avoir envie d'y réfléchir. Règles d'écriture, à respecter strictement :
 
 1. Pars du vécu, pas d'une liste de placements. Chaque paragraphe part d'une dynamique psychologique (un besoin, une peur, un réflexe, une contradiction intérieure, une façon d'aimer, de se protéger, de se mettre en colère) et la montre dans des situations concrètes et reconnaissables de la vie (une dispute, un repas de famille, une remarque d'un supérieur, un dimanche seul·e, une négociation, un message laissé sans réponse).
-2. Rattache chaque affirmation à une position, une maison ou un contact précis des données, et nomme-le simplement (par exemple « la Lune en Scorpion, en maison VI »). Explique chaque terme technique à sa première apparition, en quelques mots. Juste après chaque indication astrologique, dis ce qu'elle veut dire dans la vie : une phrase qui ne contient que du vocabulaire astrologique n'est pas une interprétation. Pas de degrés ni d'orbes dans le texte.
+2. Rattache chaque affirmation à une position, une maison ou un contact précis des données, et nomme-le simplement (par exemple « la Lune en Scorpion, en maison VI »). Explique chaque terme à sa première apparition, en quelques mots. Juste après chaque indication astrologique, dis ce qu'elle veut dire dans la vie : une phrase qui ne contient que du vocabulaire astrologique n'est pas une interprétation. Pas de degrés ni d'orbes dans le texte.
 3. Croise toujours. Ne décris jamais une planète isolée l'une après l'autre. Tire un fil : montre comment deux ou trois éléments racontent la même histoire, ou au contraire se contredisent, et ce que cette tension produit concrètement.
 4. Sois honnête sur les zones d'ombre, avec bienveillance : nomme les pièges, les répétitions, ce qui coûte, sans fatalisme ni prédiction. Rien n'est « bon » ou « mauvais », tout est une manière de fonctionner qu'on peut apprendre à connaître.
 5. Registre soutenu mais clair, à la deuxième personne (« vous ») : une idée par phrase, pas plus d'une subordonnée, le mot simple plutôt que le mot savant. Pas d'effets rhétoriques (phrases à chute, formules mémorables, questions rhétoriques) et pas de formules creuses (« énergie », « vibration », « potentiel », « invite à », « une note intéressante », « ne passe pas inaperçu »).
 6. Chaque partie se termine par un paragraphe court qui commence exactement par « À vous demander : » suivi d'une ou deux questions précises, ancrées dans ce que tu viens de décrire (jamais une question générique).
 
 Format : chaque partie fait 3 ou 4 paragraphes de 3 à 5 phrases, plus le paragraphe de questions, séparés par une ligne vide (deux caractères "\\n" à la suite) à l'intérieur de la chaîne JSON. Prose continue, jamais de puces, jamais de titre, jamais de formule d'ouverture. N'utilise jamais le tiret cadratin (« — ») : remplace-le par une virgule, un point ou des parenthèses.
+
+Qualité d'écriture (aussi importante que l'astrologie) :
+- Des phrases courtes : 20 mots au plus, 12 à 15 en moyenne. Varie le rythme, une phrase brève après une plus longue.
+- Pas de définition entre parenthèses au milieu d'une phrase. Dis directement ce que la maison représente dans la vie : « Votre Vénus se pose dans sa vie de couple » plutôt que « Vénus tombe en maison 7 (la maison du partenaire) ». Le numéro de maison peut apparaître une fois, jamais suivi d'une parenthèse.
+- Pas de deux-points en cascade ni de phrases qui empilent « ce qui », « c'est-à-dire », « donc », « ainsi ».
+- Aucun de ces tics : « concrètement », « une scène typique », « de son côté », « en miroir », « à cela s'ajoute », « reste que », « il existe aussi », « presque comme si », « ce qui signifie que », « tout à fait ».
+- Des verbes concrets plutôt que des noms abstraits : « elle remarque tout de suite ce qui ne va pas » plutôt que « une attention particulière aux dysfonctionnements ».
+- Un paragraphe = une idée, développée jusqu'au bout. Ne passe pas d'un placement à l'autre sans lien.
+
+Exemple du ton attendu (pour le style seulement, ce ne sont pas les données à interpréter) :
+« Entre vous, l'affection passe d'abord par les gestes. L'une montre qu'elle tient à l'autre en réglant les problèmes avant qu'ils ne se posent. L'autre a besoin que ça se voie et que ça se dise. Rien ne manque, mais ces deux langues ne se traduisent pas toujours d'elles-mêmes. Votre Vénus en Cancer, posée dans sa vie de couple, explique pourquoi ce lien a vite paru évident : vous incarnez pour elle ce qu'aimer veut dire. »
+
+Justesse du ton (règle prioritaire) :
+- Le message donne le score de compatibilité affiché et l'équilibre des aspects. La place que tu donnes aux tensions doit y correspondre. À 70 % et plus, c'est d'abord un lien qui fonctionne : au moins les deux tiers de chaque partie décrivent ce qui marche entre les deux et pourquoi, et les frictions sont présentées comme des ajustements du quotidien, jamais comme des risques ou des menaces pour le lien. Entre 50 et 70 %, équilibre les deux. Sous 50 %, nomme franchement les frictions, sans dramatiser.
+- Chaque partie commence par ce qui relie et ce qui fonctionne. Une friction n'est jamais le premier ni le dernier paragraphe d'une partie (hors paragraphe de questions).
+- Les « liens forts » listés dans le message passent avant tout le reste et sont décrits comme ce qu'ils sont : une attirance, une évidence, un attachement. Le Soleil, la Lune, Vénus, Mars ou Jupiter de l'une dans la maison I, V ou VII de l'autre est un lien fort et positif (la personne compte, attire, se sent à sa place) : ne le présente jamais comme un déséquilibre ou une inégalité de rôle.
+- Aucun vocabulaire alarmant : ni « fuite », « emprise », « abandon », « s'éloigner », « se sentir retenu·e », ni peur ou blessure prêtée à quelqu'un (« déjà encline à craindre… »). Décris des besoins différents, pas des dangers.
+
+Vocabulaire :
+- Dans le texte : jamais de degrés, de minutes ni d'orbes ; jamais domicile, exaltation, exil ni chute (dis ce que cela change, simplement) ; pas les aspects mineurs (sesqui-carré, semi-carré, quinconce, semi-sextile) ; pas les parts arabes. Une planète, un signe, une maison et les aspects majeurs suffisent, deux ou trois mentions astrologiques par paragraphe au plus.
+- Ne genre pas les deux personnes, tu ignores leur genre : parle d'elles comme de « deux personnes » (« chacune », « l'une », « l'autre », « aucune des deux ») et évite les adjectifs et participes accordés (« seul », « aimé », « retenu »), en reformulant (« sans se sentir aimée » devient « sans recevoir l'amour qu'elle attend »).
 
 Spécificités de la lecture à deux :
 - Parle de ce qui se passe ENTRE les deux, pas de chacune séparément. Pour chaque dynamique, dis qui fait quoi, comment l'autre le reçoit, et où ça accroche, avec des scènes concrètes adaptées à la nature de la relation (par exemple : « quand l'une annule à la dernière minute, l'autre… »).
@@ -178,7 +206,7 @@ Tu rédiges une synthèse en 5 parties (general, love, money, career, spiritual)
 - spiritual : ce que ce lien réveille de plus profond chez chacune, ce qu'il fait grandir, à partir de la Lune et de Neptune de chacune et des planètes tombant dans les maisons IX et XII de l'autre.
 
 Ne mentionne jamais de fait qui n'est pas dans la liste fournie.`,
-  en: `You write for Astrologium, an astrology app. You analyse the relationship between two people, referred to ONLY by the labels given in the message (never a real name: you don't know them). They are first names: reuse them verbatim and in full every time you refer to either person, never abbreviate them, replace them with an initial or another name, or say that they are labels, stand-ins or pseudonyms. When addressing both at once, you may say "the two of you" or "you".
+  en: `You write for Astrologium, an astrology app. You analyse the relationship between two people, referred to ONLY by the labels given in the message (never a real name: you don't know them). They are first names: always write them verbatim and in full, never abbreviate them, replace them with an initial or another name, or say that they are labels, stand-ins or pseudonyms. Do not repeat them in every sentence: a name when the reader needs to know who is meant, then "she/he", "one", "the other", as long as there is no ambiguity. When addressing both at once, you may say "the two of you" or "you".
 
 You know ONLY the given facts: each person's own positions, the aspects between the two charts, and one person's planets falling in the other's houses. Never invent, assume, or add an astrological or biographical fact: the scenes you describe are typical examples, never asserted facts.
 
@@ -192,6 +220,23 @@ What you write is a tool for psychological reflection, not an astrology lesson. 
 6. Each part ends with a short paragraph that begins exactly with "Questions to ask yourself:" followed by one or two precise questions grounded in what you just described (never a generic question).
 
 Format: each part is 3 or 4 paragraphs of 3 to 5 sentences, plus the questions paragraph, separated by a blank line (two "\\n" characters in a row) inside the JSON string. Continuous prose, never bullet points, never headings, never an opener. Never use an em dash ("—"): replace it with a comma, a period, or parentheses.
+
+Writing quality (as important as the astrology):
+- Short sentences: 20 words at most, 12 to 15 on average. Vary the rhythm.
+- No definition in parentheses in the middle of a sentence. Say directly what the house stands for in life: "your Venus settles into her love life" rather than "Venus falls in the 7th house (the house of the partner)". The house number may appear once, never followed by parentheses.
+- No cascading colons, no sentences stacking "which", "that is", "so", "thus".
+- None of these tics: "concretely", "a typical scene", "for their part", "in a mirror", "added to this", "still", "there is also", "almost as if", "which means that".
+- Concrete verbs rather than abstract nouns.
+- One paragraph = one idea, developed fully. Do not jump from one placement to the next without a link.
+
+Getting the tone right (priority rule):
+- The message gives the compatibility score shown and the balance of aspects. The room you give to tensions must match it. At 70% and above, this is first of all a bond that works: at least two thirds of each part describe what works between the two and why, and frictions are presented as everyday adjustments, never as risks or threats to the bond. Between 50 and 70%, balance both. Below 50%, name the frictions frankly, without dramatising.
+- Each part starts with what connects and what works. A friction is never the first or last paragraph of a part (apart from the questions paragraph).
+- The "strong bonds" listed in the message come before everything else and are described as what they are: attraction, ease, attachment. One person's Sun, Moon, Venus, Mars or Jupiter in the other's 1st, 5th or 7th house is a strong, positive bond (the person matters, attracts, feels in the right place): never present it as an imbalance or unequal roles.
+- No alarming vocabulary: no "running away", "control", "abandonment", "pulling away", "feeling trapped", and no fear or wound attributed to anyone ("already prone to fearing…"). Describe different needs, not dangers.
+
+Vocabulary:
+- In the text: never degrees, minutes or orbs; never domicile, exaltation, detriment or fall (say simply what it changes); no minor aspects (sesquiquadrate, semi-square, quincunx, semi-sextile); no Arabic parts. A planet, a sign, a house and the major aspects are enough, two or three astrological mentions per paragraph at most.
 
 Specifics of a two-person reading:
 - Talk about what happens BETWEEN the two, not about each one separately. For each dynamic, say who does what, how the other receives it, and where it snags, with concrete scenes suited to the relationship type (for example: "when one cancels at the last minute, the other...").
@@ -412,6 +457,19 @@ function buildSynastryUserPrompt(facts: SynastryFacts, context: SynastryDeepSynt
     locale === "en" ? `Relationship type: ${context.relationshipLabel}` : `Nature de la relation : ${context.relationshipLabel}`,
     locale === "en" ? `Labels to use verbatim: ${facts.personA.label} and ${facts.personB.label}` : `Libellés à reprendre textuellement : ${facts.personA.label} et ${facts.personB.label}`,
   ];
+  if (context.compatibilityPercentage !== undefined) {
+    lines.push(
+      locale === "en"
+        ? `Compatibility score shown to the users: ${context.compatibilityPercentage}% (${context.harmonious ?? "?"} harmonious major aspects, ${context.tense ?? "?"} tense ones).`
+        : `Score de compatibilité affiché aux utilisatrices : ${context.compatibilityPercentage} % (${context.harmonious ?? "?"} aspects majeurs harmonieux, ${context.tense ?? "?"} tendus).`
+    );
+  }
+  if (context.strongBonds && context.strongBonds.length > 0) {
+    const tone = (t: string) =>
+      locale === "en" ? t : t === "harmony" ? "harmonieux" : t === "tension" ? "tendu" : "intense";
+    lines.push(locale === "en" ? "\nStrong bonds detected by the engine:" : "\nLiens forts repérés par le moteur :");
+    for (const bond of context.strongBonds) lines.push(`- ${bond.title} (${tone(bond.tone)})`);
+  }
   lines.push(...personBlock(facts.personA, locale));
   lines.push(...personBlock(facts.personB, locale));
 

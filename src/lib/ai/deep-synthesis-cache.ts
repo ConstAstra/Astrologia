@@ -37,15 +37,45 @@ export interface DeepSynthesisCacheKey {
 export const ANON_LABEL_A = "Alix";
 export const ANON_LABEL_B = "Sacha";
 
+// Prénoms fictifs épicènes, rangés selon que le français élide devant eux
+// (« d'Alix ») ou non (« de Sacha »). Le prénom fictif choisi commence comme
+// le vrai : « d'Alix » remplacé par « Constance » donnait « d'Constance ».
+const ANON_VOWEL = ["Alix", "Eden", "Ariel"];
+const ANON_CONSONANT = ["Sacha", "Morgan", "Noa"];
+
+function elides(name: string): boolean {
+  return /^[aeiouhàâäéèêëîïôöùûü]/i.test(name.trim());
+}
+
+/** Deux prénoms fictifs distincts qui s'élident comme les vrais prénoms. */
+export function anonLabelsFor(realA: string, realB: string): [string, string] {
+  // Jamais un vrai prénom comme prénom fictif : le remplacement final
+  // mélangerait les deux personnes.
+  const taken = new Set([realA.trim().toLowerCase(), realB.trim().toLowerCase()]);
+  const free = (pool: string[]) => pool.filter((name) => !taken.has(name.toLowerCase()));
+  const a = free(elides(realA) ? ANON_VOWEL : ANON_CONSONANT)[0];
+  const b = free(elides(realB) ? ANON_VOWEL : ANON_CONSONANT).find((name) => name !== a)!;
+  return [a, b];
+}
+
 // Traces d'une anonymisation mal remplacée : un texte qui en contient n'est
-// ni mis en cache ni servi, la page affiche alors la version gabarit.
-const ANONYMIZATION_LEAK = /placeholder|libellés? (?:fourni|donné)|\bPersonnes? [AB]\b|\bPersons? [AB]\b|\bAlix\b|\bSacha\b/i;
+// ni mis en cache ni servi, la page affiche alors la version gabarit. Les
+// prénoms fictifs n'y figurent pas : le remplacement les couvre tous, et un
+// vrai profil peut très bien s'appeler Sacha (le texte serait alors rejeté
+// en boucle, chaque tentative étant facturée).
+const ANONYMIZATION_LEAK = /placeholder|libellés? (?:fourni|donné)|\bPersonnes? [AB]\b|\bPersons? [AB]\b/i;
 
 export function hasAnonymizationLeak(value: unknown): boolean {
   return ANONYMIZATION_LEAK.test(JSON.stringify(value));
 }
 
 export const SYNTHESIS_STYLE_SINCE = new Date("2026-12-27T14:53:00Z");
+
+// Refonte propre à un type de lecture : seuls ces grimoires sont réécrits
+// (inutile de refaire payer les thèmes natals déjà conformes).
+const STYLE_SINCE_BY_TYPE: Partial<Record<DeepSynthesisType, Date>> = {
+  synastry: new Date("2026-12-27T15:00:00Z"),
+};
 
 async function getCachedRow<T>(key: DeepSynthesisCacheKey): Promise<T | null> {
   const row = await prisma.deepSynthesis.findFirst({
@@ -56,7 +86,7 @@ async function getCachedRow<T>(key: DeepSynthesisCacheKey): Promise<T | null> {
       year: key.year ?? null,
       relationshipType: key.relationshipType ?? null,
       locale: key.locale,
-      generatedAt: { gte: SYNTHESIS_STYLE_SINCE },
+      generatedAt: { gte: STYLE_SINCE_BY_TYPE[key.type] ?? SYNTHESIS_STYLE_SINCE },
     },
     orderBy: { generatedAt: "desc" },
   });

@@ -18,7 +18,7 @@ import { ASPECT_META_EN } from "@/lib/astro/interpretations/aspects.en";
 import { describeAspect, describeHouseOverlay } from "@/lib/astro/interpretations/compose";
 import { composeSynastryChartDomains } from "@/lib/astro/interpretations/synastry-domains";
 import { buildSynastryFacts } from "@/lib/astro/interpretations/synastry-facts";
-import { ANON_LABEL_A, ANON_LABEL_B, canNarrateDeepSynthesis, getOrGenerateSynastryDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { anonLabelsFor, canNarrateDeepSynthesis, getOrGenerateSynastryDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
 import { GrimoireWriting } from "@/components/dashboard/GrimoireWriting";
 import { composeAllPlanetSignComparabilities } from "@/lib/astro/interpretations/planet-sign-comparability";
 import { SIGN_META } from "@/lib/astro/interpretations/signs";
@@ -300,14 +300,27 @@ export default async function SynastriePage({
   // « Personne A », qu'il abrégeait en « A » ou commentait comme des
   // substituts), puis ils sont remplacés par les vrais libellés avant mise
   // en cache. Aucun nom réel n'est envoyé à l'API.
-  const anonLabelA = ANON_LABEL_A;
-  const anonLabelB = ANON_LABEL_B;
+  const [anonLabelA, anonLabelB] = anonLabelsFor(profileA.label, profileB.label);
   const synastryFacts = buildSynastryFacts(chartA, chartB, synastry, anonLabelA, anonLabelB, locale);
   const grimoireKey = { type: "synastry" as const, profileId: primaryProfileId, secondaryProfileId, relationshipType, locale };
   const narrated = await getOrGenerateSynastryDeepSynthesis(
     grimoireKey,
     synastryFacts,
-    { relationshipLabel: relationshipMeta[relationshipType].label },
+    {
+      relationshipLabel: relationshipMeta[relationshipType].label,
+      compatibilityPercentage,
+      harmonious: majorAspects.filter((asp) => asp.aspect === "trine" || asp.aspect === "sextile").length,
+      tense: majorAspects.filter((asp) => asp.aspect === "square" || asp.aspect === "opposition").length,
+      // Signatures repérées par le moteur (Junon sur le Descendant, Soleil et
+      // Vénus dans la maison VII de l'autre…), recalculées avec les prénoms
+      // fictifs : aucun vrai prénom n'est envoyé.
+      strongBonds:
+        relationshipType === "romantique"
+          ? computeLoveReading(chartA, chartB, anonLabelA, anonLabelB, locale)
+              .signatures.filter((sig) => sig.strength >= 2)
+              .map((sig) => ({ title: sig.title, tone: sig.tone }))
+          : [],
+    },
     profileA.label,
     profileB.label
   );
