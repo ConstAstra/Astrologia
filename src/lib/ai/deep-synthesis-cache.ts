@@ -30,6 +30,18 @@ export interface DeepSynthesisCacheKey {
 // (liste de placements avec degrés et dignités) : on les ignore pour qu'elles
 // soient réécrites dans le style « réflexion psychologique ». À avancer à
 // chaque refonte des consignes de deep-synthesis.ts.
+/** Prénoms fictifs envoyés à Claude à la place des vrais libellés (synastrie). */
+export const ANON_LABEL_A = "Alix";
+export const ANON_LABEL_B = "Sacha";
+
+// Traces d'une anonymisation mal remplacée : un texte qui en contient n'est
+// ni mis en cache ni servi, la page affiche alors la version gabarit.
+const ANONYMIZATION_LEAK = /placeholder|libellés? (?:fourni|donné)|\bPersonnes? [AB]\b|\bPersons? [AB]\b|\bAlix\b|\bSacha\b/i;
+
+export function hasAnonymizationLeak(value: unknown): boolean {
+  return ANONYMIZATION_LEAK.test(JSON.stringify(value));
+}
+
 export const SYNTHESIS_STYLE_SINCE = new Date("2026-12-27T13:30:00Z");
 
 async function getCachedRow<T>(key: DeepSynthesisCacheKey): Promise<T | null> {
@@ -47,7 +59,8 @@ async function getCachedRow<T>(key: DeepSynthesisCacheKey): Promise<T | null> {
   });
   if (!row) return null;
   try {
-    return JSON.parse(row.contentJson) as T;
+    const parsed = JSON.parse(row.contentJson) as T;
+    return hasAnonymizationLeak(parsed) ? null : parsed;
   } catch {
     return null;
   }
@@ -90,7 +103,8 @@ function generateInBackground<T>(key: DeepSynthesisCacheKey, generate: () => Pro
       // Une autre instance a pu finir entre-temps.
       if (await getCachedRow<T>(key)) return;
       const result = await generate();
-      if (result) await saveRow(key, result);
+      if (result && hasAnonymizationLeak(result)) console.error(`[ai] Synthèse rejetée (${key.type}) : libellés anonymes non remplacés.`);
+      else if (result) await saveRow(key, result);
       else console.error(`[ai] Synthèse non générée (${key.type}) : réponse vide ou appel en échec.`);
     } catch (error) {
       console.error(`[ai] Échec de la synthèse (${key.type}) :`, error);
@@ -120,7 +134,9 @@ export async function invalidateDeepSynthesisForProfile(profileId: string): Prom
 }
 
 function substituteLabels(result: DeepSynthesisResult, replacements: [string, string][]): DeepSynthesisResult {
-  const apply = (text: string) => replacements.reduce((acc, [from, to]) => acc.split(from).join(to), text);
+  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const apply = (text: string) =>
+    replacements.reduce((acc, [from, to]) => acc.replace(new RegExp(`(?<![\\p{L}])${escape(from)}(?![\\p{L}])`, "gu"), to), text);
   return {
     general: apply(result.general),
     love: apply(result.love),

@@ -16,7 +16,7 @@ import { ASPECT_META_EN } from "@/lib/astro/interpretations/aspects.en";
 import { describeAspect, describeHouseOverlay } from "@/lib/astro/interpretations/compose";
 import { composeSynastryChartDomains } from "@/lib/astro/interpretations/synastry-domains";
 import { buildSynastryFacts } from "@/lib/astro/interpretations/synastry-facts";
-import { getOrGenerateSynastryDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { ANON_LABEL_A, ANON_LABEL_B, getOrGenerateSynastryDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
 import { composeAllPlanetSignComparabilities } from "@/lib/astro/interpretations/planet-sign-comparability";
 import { SIGN_META } from "@/lib/astro/interpretations/signs";
 import { SIGN_META_EN } from "@/lib/astro/interpretations/signs.en";
@@ -293,8 +293,12 @@ export default async function SynastriePage({
     locale
   );
   const comparabilities = composeAllPlanetSignComparabilities(chartA, chartB, profileA.label, profileB.label, locale);
-  const anonLabelA = locale === "en" ? "Person A" : "Personne A";
-  const anonLabelB = locale === "en" ? "Person B" : "Personne B";
+  // Prénoms fictifs épicènes : Claude les reprend tels quels (contrairement à
+  // « Personne A », qu'il abrégeait en « A » ou commentait comme des
+  // substituts), puis ils sont remplacés par les vrais libellés avant mise
+  // en cache. Aucun nom réel n'est envoyé à l'API.
+  const anonLabelA = ANON_LABEL_A;
+  const anonLabelB = ANON_LABEL_B;
   const synastryFacts = buildSynastryFacts(chartA, chartB, synastry, anonLabelA, anonLabelB, locale);
   const grimoireDomains =
     (await getOrGenerateSynastryDeepSynthesis(
