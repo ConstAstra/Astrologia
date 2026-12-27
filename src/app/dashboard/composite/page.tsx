@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db";
+import { AdminRegenerateGrimoire } from "@/components/dashboard/AdminRegenerateGrimoire";
+import { isAdminEmail } from "@/lib/admin";
 import { requireUserId } from "@/lib/auth/session";
 import { canonicalPair, hasFeatureAccess } from "@/lib/billing/entitlements";
 import { computeNatalChart } from "@/lib/astro/chart";
@@ -317,6 +319,7 @@ export default async function CompositePage({
           aspectsNote={t.grimoireAspectsNote}
           locale={locale}
         />
+        {isAdminEmail(currentUser.email) && <AdminRegenerateGrimoire profileIds={[a, b]} locale={locale} />}
       </div>
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[420px_1fr]">

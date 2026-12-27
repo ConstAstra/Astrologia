@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AdminRegenerateGrimoire } from "@/components/dashboard/AdminRegenerateGrimoire";
+import { isAdminEmail } from "@/lib/admin";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUserId } from "@/lib/auth/session";
@@ -471,6 +473,7 @@ export default async function ThemeNatalPage({
         ) : (
           <UnlockGate feature="synthesis" profileIdA={profile.id} credits={user.credits} locale={locale} compact />
         )}
+        {isAdminEmail(user.email) && <AdminRegenerateGrimoire profileIds={[profile.id]} locale={locale} />}
       </div>
 
 

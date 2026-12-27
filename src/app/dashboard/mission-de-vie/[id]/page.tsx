@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AdminRegenerateGrimoire } from "@/components/dashboard/AdminRegenerateGrimoire";
+import { isAdminEmail } from "@/lib/admin";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUserId } from "@/lib/auth/session";
@@ -276,6 +278,7 @@ export default async function MissionDeViePage({ params }: { params: Promise<{ i
               <p className="font-medium">{t.lifeMissionSynthesisHeading}</p>
               <p className="mt-2 text-xs leading-relaxed text-muted">{lifeMissionNarration?.synthesis ?? mission.synthesis}</p>
             </Card>
+            {isAdminEmail(user.email) && <AdminRegenerateGrimoire profileIds={[profile.id]} locale={locale} />}
           </div>
         ) : (
           <div className="mt-4">

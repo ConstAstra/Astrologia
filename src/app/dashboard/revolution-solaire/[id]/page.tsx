@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { AdminRegenerateGrimoire } from "@/components/dashboard/AdminRegenerateGrimoire";
+import { isAdminEmail } from "@/lib/admin";
 import { prisma } from "@/lib/db";
 import { requireUserId } from "@/lib/auth/session";
 import { isPremiumActive } from "@/lib/billing/entitlements";
@@ -315,6 +317,7 @@ export default async function SolarReturnPage({
               aspectsNote={t.grimoireAspectsNote}
               locale={locale}
             />
+            {isAdminEmail(user.email) && <AdminRegenerateGrimoire profileIds={[profile.id]} locale={locale} />}
           </div>
 
           <section id="positions" className="mt-8 scroll-mt-24">

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AdminRegenerateGrimoire } from "@/components/dashboard/AdminRegenerateGrimoire";
+import { isAdminEmail } from "@/lib/admin";
 import { prisma } from "@/lib/db";
 import { requireUserId } from "@/lib/auth/session";
 import { canonicalPair, hasFeatureAccess } from "@/lib/billing/entitlements";
@@ -411,6 +413,7 @@ export default async function SynastriePage({
           aspectsNote={t.grimoireAspectsNote}
           locale={locale}
         />
+        {isAdminEmail(currentUser.email) && <AdminRegenerateGrimoire profileIds={[a, b]} locale={locale} />}
       </div>
 
       {loveReading && (
