@@ -434,7 +434,8 @@ async function callSynthesisAPI<T extends object>(
   schema: object,
   requiredKeys: (keyof T)[],
   maxTokens = 16000,
-  withThinking = true
+  withThinking = true,
+  label?: string
 ): Promise<T | null> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return null;
@@ -478,9 +479,15 @@ async function callSynthesisAPI<T extends object>(
       return null;
     }
 
-    const data = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
+    const data = (await res.json()) as {
+      content?: { type: string; text?: string }[];
+      stop_reason?: string;
+      usage?: { output_tokens?: number };
+    };
     if (data.stop_reason && data.stop_reason !== "end_turn") {
-      noteFailure(`réponse interrompue (${data.stop_reason})`);
+      const where = label ? `chapitre ${label}, ` : "";
+      const thinking = data.content?.some((block) => block.type === "thinking") ? ", avec réflexion" : ", sans réflexion";
+      noteFailure(`réponse interrompue (${data.stop_reason} ; ${where}${data.usage?.output_tokens ?? "?"} jetons écrits${thinking})`);
       return null;
     }
     const text = data.content?.find((block) => block.type === "text")?.text;
@@ -569,10 +576,12 @@ async function writeChaptersInParallel(
       // Sans réflexion préalable : avec elle, la réflexion consommait presque
       // tout le budget et le chapitre était coupé avant la fin
       // (stop_reason max_tokens), donc rejeté mais facturé. La méthode est
-      // déjà détaillée pas à pas dans le prompt système. 8 000 jetons
-      // laissent une large marge pour un chapitre de 9 paragraphes.
-      8000,
-      false
+      // déjà détaillée pas à pas dans le prompt système. Un chapitre de 9
+      // paragraphes fait environ 3 000 jetons : 12 000 laissent une marge
+      // très large (seuls les jetons réellement écrits sont facturés).
+      12000,
+      false,
+      chapter
     );
     if (result) {
       chapters[chapter] = result.text;
