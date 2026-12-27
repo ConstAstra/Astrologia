@@ -13,6 +13,10 @@ export const PRODUCT_EVENTS = [
   "paywall_hit",
   "checkout_started",
   "purchase_completed",
+  // Diagnostic des grimoires rédigés par Claude, affiché aux admins sous le
+  // grimoire (durée d'une rédaction réussie, ou cause exacte d'un échec).
+  "grimoire_generated",
+  "grimoire_failed",
 ] as const;
 
 export type ProductEventName = (typeof PRODUCT_EVENTS)[number];

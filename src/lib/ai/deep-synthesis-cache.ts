@@ -4,6 +4,8 @@ import {
   narrateDeepSynthesis,
   narrateSynastryDeepSynthesis,
   narrateLifeMissionSynthesis,
+  takeLastSynthesisFailure,
+  type ChapterProgress,
   type DeepSynthesisContext,
   type DeepSynthesisResult,
   type SynastryDeepSynthesisContext,
@@ -13,6 +15,7 @@ import type { ChartFacts } from "@/lib/astro/interpretations/chart-facts";
 import type { SynastryFacts } from "@/lib/astro/interpretations/synastry-facts";
 import type { LunarNodeFacts } from "@/lib/astro/interpretations/lunar-node-facts";
 import type { Locale } from "@/lib/astro/interpretations/compose";
+import { trackEvent } from "@/lib/analytics";
 
 export type DeepSynthesisType = "natal" | "synastry" | "composite" | "solarReturn" | "lifeMission";
 
@@ -93,23 +96,106 @@ function cacheKeyString(key: DeepSynthesisCacheKey): string {
   return [key.type, key.profileId, key.secondaryProfileId ?? "", key.year ?? "", key.relationshipType ?? "", key.locale].join("|");
 }
 
-function generateInBackground<T>(key: DeepSynthesisCacheKey, generate: () => Promise<T | null>): void {
+// Brouillon d'une rédaction en cours, rangé dans la même table sous le type
+// « natal:draft » (jamais servi comme grimoire) :
+// - verrou : `generatedAt` récent = une rédaction tourne déjà, sur cette
+//   instance ou une autre. Sans lui, chaque rechargement de page sur une
+//   autre instance relançait une rédaction complète, payée en double ;
+// - chapitres déjà écrits : une tentative qui échoue sur un seul chapitre
+//   ne jette plus les autres, la suivante ne rédige que ce qui manque.
+const DRAFT_LOCK_MS = 6 * 60 * 1000;
+const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+interface DraftContent {
+  savedAt?: string;
+  chapters?: ChapterProgress["existing"];
+}
+
+function draftWhere(key: DeepSynthesisCacheKey) {
+  return {
+    type: `${key.type}:draft`,
+    profileId: key.profileId,
+    secondaryProfileId: key.secondaryProfileId ?? null,
+    year: key.year ?? null,
+    relationshipType: key.relationshipType ?? null,
+    locale: key.locale,
+  };
+}
+
+/** Prend le verrou de rédaction. Renvoie l'id du brouillon et ses chapitres, ou null si une rédaction tourne déjà. */
+async function claimDraft(key: DeepSynthesisCacheKey): Promise<{ id: string; chapters: ChapterProgress["existing"] } | null> {
+  const now = new Date();
+  const draft = await prisma.deepSynthesis.findFirst({ where: draftWhere(key) });
+  if (!draft) {
+    const created = await prisma.deepSynthesis.create({ data: { ...draftWhere(key), contentJson: "{}", generatedAt: now } });
+    return { id: created.id, chapters: {} };
+  }
+  const claimed = await prisma.deepSynthesis.updateMany({
+    where: { id: draft.id, generatedAt: { lt: new Date(now.getTime() - DRAFT_LOCK_MS) } },
+    data: { generatedAt: now },
+  });
+  if (claimed.count === 0) return null;
+  try {
+    const content = JSON.parse(draft.contentJson) as DraftContent;
+    const fresh = content.savedAt && now.getTime() - new Date(content.savedAt).getTime() < DRAFT_MAX_AGE_MS;
+    return { id: draft.id, chapters: fresh ? (content.chapters ?? {}) : {} };
+  } catch {
+    return { id: draft.id, chapters: {} };
+  }
+}
+
+function generateInBackground<T>(key: DeepSynthesisCacheKey, generate: (progress: ChapterProgress) => Promise<T | null>): void {
   if (!process.env.ANTHROPIC_API_KEY) return;
   const id = cacheKeyString(key);
   if (inFlight.has(id)) return;
   inFlight.add(id);
   after(async () => {
+    let draftId: string | null = null;
     try {
       // Une autre instance a pu finir entre-temps.
       if (await getCachedRow<T>(key)) return;
-      const result = await generate();
-      if (result && hasAnonymizationLeak(result)) console.error(`[ai] Synthèse rejetée (${key.type}) : libellés anonymes non remplacés.`);
-      else if (result) await saveRow(key, result);
-      else console.error(`[ai] Synthèse non générée (${key.type}) : réponse vide ou appel en échec.`);
+      const draft = await claimDraft(key);
+      if (!draft) return;
+      draftId = draft.id;
+      const chapters = { ...draft.chapters };
+      let writes = Promise.resolve();
+      const progress: ChapterProgress = {
+        existing: draft.chapters,
+        onChapter: (chapter, text) => {
+          chapters[chapter] = text;
+          const contentJson = JSON.stringify({ savedAt: new Date().toISOString(), chapters } satisfies DraftContent);
+          writes = writes.then(() => prisma.deepSynthesis.update({ where: { id: draft.id }, data: { contentJson } }).then(() => undefined));
+        },
+      };
+      const started = Date.now();
+      const result = await generate(progress);
+      await writes.catch(() => undefined);
+      const seconds = Math.round((Date.now() - started) / 1000);
+      if (result && hasAnonymizationLeak(result)) {
+        console.error(`[ai] Synthèse rejetée (${key.type}) : libellés anonymes non remplacés.`);
+        await trackEvent("grimoire_failed", null, { type: key.type, seconds, reason: "libellés anonymes non remplacés" });
+      } else if (result) {
+        await saveRow(key, result);
+        await prisma.deepSynthesis.delete({ where: { id: draft.id } }).catch(() => undefined);
+        draftId = null;
+        await trackEvent("grimoire_generated", null, { type: key.type, seconds });
+      } else {
+        const reason = takeLastSynthesisFailure() ?? "réponse vide";
+        console.error(`[ai] Synthèse non générée (${key.type}) après ${seconds} s : ${reason}`);
+        await trackEvent("grimoire_failed", null, { type: key.type, seconds, reason });
+      }
     } catch (error) {
       console.error(`[ai] Échec de la synthèse (${key.type}) :`, error);
+      await trackEvent("grimoire_failed", null, { type: key.type, reason: error instanceof Error ? error.message : String(error) });
     } finally {
       inFlight.delete(id);
+      // Échec : libère le verrou pour que la prochaine visite puisse reprendre
+      // les chapitres manquants sans attendre 6 minutes.
+      if (draftId) {
+        await prisma.deepSynthesis
+          .updateMany({ where: { id: draftId }, data: { generatedAt: new Date(0) } })
+          .catch(() => undefined);
+      }
     }
   });
 }
@@ -171,7 +257,7 @@ export async function getOrGenerateDeepSynthesis(
   const cached = await getCachedDeepSynthesis(key);
   if (cached) return cached;
 
-  generateInBackground(key, () => narrateDeepSynthesis(facts, context, key.locale));
+  generateInBackground(key, (progress) => narrateDeepSynthesis(facts, context, key.locale, progress));
   return null;
 }
 
@@ -192,8 +278,8 @@ export async function getOrGenerateSynastryDeepSynthesis(
   const cached = await getCachedDeepSynthesis(key);
   if (cached) return cached;
 
-  generateInBackground(key, async () => {
-    const generated = await narrateSynastryDeepSynthesis(facts, context, key.locale);
+  generateInBackground(key, async (progress) => {
+    const generated = await narrateSynastryDeepSynthesis(facts, context, key.locale, progress);
     return generated
       ? substituteLabels(generated, [
           [facts.personA.label, realLabelA],

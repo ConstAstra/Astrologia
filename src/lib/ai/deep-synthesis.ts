@@ -438,6 +438,7 @@ async function callSynthesisAPI<T extends object>(
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return null;
 
+  for (let attempt = 1; ; attempt++) {
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -461,25 +462,57 @@ async function callSynthesisAPI<T extends object>(
     });
 
     if (!res.ok) {
-      console.error(`[ai] API Claude : HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
+      const detail = (await res.text().catch(() => "")).slice(0, 300);
+      // Trop de requêtes (429) ou API surchargée (529) : l'API indique combien
+      // de secondes attendre. On réessaie jusqu'à 3 fois si l'attente reste
+      // raisonnable, plutôt que d'abandonner tout le grimoire.
+      const wait = Number(res.headers?.get?.("retry-after") ?? "");
+      if ((res.status === 429 || res.status === 529) && attempt < 3) {
+        const waitMs = Number.isFinite(wait) && wait > 0 ? Math.min(wait, 45) * 1000 : 10_000 * attempt;
+        console.error(`[ai] API Claude : HTTP ${res.status}, nouvel essai dans ${Math.round(waitMs / 1000)} s.`);
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        continue;
+      }
+      noteFailure(`HTTP ${res.status} ${detail}`);
       return null;
     }
 
     const data = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
     if (data.stop_reason && data.stop_reason !== "end_turn") {
-      console.error(`[ai] API Claude : réponse interrompue (${data.stop_reason}).`);
+      noteFailure(`réponse interrompue (${data.stop_reason})`);
       return null;
     }
     const text = data.content?.find((block) => block.type === "text")?.text;
     if (!text) return null;
 
     const parsed = JSON.parse(text) as Partial<T>;
-    if (requiredKeys.some((key) => !parsed[key])) return null;
+    if (requiredKeys.some((key) => !parsed[key])) {
+      noteFailure("réponse incomplète");
+      return null;
+    }
     return parsed as T;
   } catch (error) {
-    console.error("[ai] API Claude : échec de l'appel.", error);
+    const name = error instanceof Error ? error.name : "";
+    noteFailure(name === "TimeoutError" ? "délai dépassé (290 s)" : `échec de l'appel : ${error instanceof Error ? error.message : String(error)}`);
     return null;
   }
+  }
+}
+
+// Dernière cause d'échec d'un appel, lue par le cache pour l'enregistrer
+// (voir generateInBackground) : les pages admin l'affichent sous le grimoire.
+let lastFailure: string | null = null;
+
+function noteFailure(reason: string): void {
+  lastFailure = reason;
+  console.error(`[ai] API Claude : ${reason}`);
+}
+
+/** Renvoie puis efface la dernière cause d'échec connue. */
+export function takeLastSynthesisFailure(): string | null {
+  const reason = lastFailure;
+  lastFailure = null;
+  return reason;
 }
 
 const DEEP_SYNTHESIS_KEYS: (keyof DeepSynthesisResult)[] = ["general", "love", "money", "career", "spiritual"];
@@ -506,25 +539,54 @@ function chapterInstruction(chapter: keyof DeepSynthesisResult, locale: Locale):
  * une fois s'il reste assez de temps ; sinon, toute la synthèse est
  * abandonnée (elle sera relancée à la prochaine visite).
  */
-async function writeChaptersInParallel(system: string, userPrompt: string, locale: Locale): Promise<DeepSynthesisResult | null> {
-  const started = Date.now();
-  const writeOne = (chapter: keyof DeepSynthesisResult) =>
-    callSynthesisAPI<{ text: string }>(system, userPrompt + chapterInstruction(chapter, locale), CHAPTER_SCHEMA, ["text"], 8000);
+export type DeepSynthesisChapter = keyof DeepSynthesisResult;
 
-  const results = await Promise.all(DEEP_SYNTHESIS_KEYS.map(writeOne));
-  const missing = DEEP_SYNTHESIS_KEYS.filter((_, i) => !results[i]);
-  if (missing.length > 0) {
+/**
+ * Chapitres déjà écrits lors d'une tentative précédente (jamais réécrits ni
+ * refacturés), et rappel appelé dès qu'un nouveau chapitre est prêt pour
+ * qu'il soit enregistré tout de suite, même si un autre échoue ensuite.
+ */
+export interface ChapterProgress {
+  existing: Partial<DeepSynthesisResult>;
+  onChapter: (chapter: DeepSynthesisChapter, text: string) => void;
+}
+
+async function writeChaptersInParallel(
+  system: string,
+  userPrompt: string,
+  locale: Locale,
+  progress?: ChapterProgress
+): Promise<DeepSynthesisResult | null> {
+  const started = Date.now();
+  const chapters: Partial<DeepSynthesisResult> = { ...progress?.existing };
+  const writeOne = async (chapter: DeepSynthesisChapter) => {
+    const result = await callSynthesisAPI<{ text: string }>(
+      system,
+      userPrompt + chapterInstruction(chapter, locale),
+      CHAPTER_SCHEMA,
+      ["text"],
+      8000
+    );
+    if (result) {
+      chapters[chapter] = result.text;
+      progress?.onChapter(chapter, result.text);
+    }
+  };
+
+  const todo = () => DEEP_SYNTHESIS_KEYS.filter((chapter) => !chapters[chapter]);
+  await Promise.all(todo().map(writeOne));
+  // Refus définitif (clé invalide, modèle inconnu, requête mal formée) :
+  // réessayer ne servirait à rien.
+  if (todo().length > 0 && lastFailure && /^HTTP 4(?!29)/.test(lastFailure)) return null;
+  if (todo().length > 0) {
     if (Date.now() - started > 140_000) {
-      console.error(`[ai] Chapitres non écrits (${missing.join(", ")}), plus assez de temps pour réessayer.`);
+      console.error(`[ai] Chapitres non écrits (${todo().join(", ")}), plus assez de temps pour réessayer.`);
       return null;
     }
-    const retried = await Promise.all(missing.map(writeOne));
-    missing.forEach((chapter, i) => {
-      results[DEEP_SYNTHESIS_KEYS.indexOf(chapter)] = retried[i];
-    });
+    await Promise.all(todo().map(writeOne));
   }
-  if (results.some((r) => !r)) return null;
-  return Object.fromEntries(DEEP_SYNTHESIS_KEYS.map((chapter, i) => [chapter, results[i]!.text])) as unknown as DeepSynthesisResult;
+  if (todo().length > 0) return null;
+  return chapters as DeepSynthesisResult;
 }
 const LIFE_MISSION_KEYS: (keyof LifeMissionSynthesisResult)[] = ["comfort", "ruler", "synthesis"];
 
@@ -542,9 +604,10 @@ const LIFE_MISSION_KEYS: (keyof LifeMissionSynthesisResult)[] = ["comfort", "rul
 export async function narrateDeepSynthesis(
   facts: ChartFacts,
   context: DeepSynthesisContext,
-  locale: Locale = "fr"
+  locale: Locale = "fr",
+  progress?: ChapterProgress
 ): Promise<DeepSynthesisResult | null> {
-  return writeChaptersInParallel(SYSTEM_PROMPT[locale], buildUserPrompt(facts, context, locale), locale);
+  return writeChaptersInParallel(SYSTEM_PROMPT[locale], buildUserPrompt(facts, context, locale), locale, progress);
 }
 
 /**
@@ -558,9 +621,15 @@ export async function narrateDeepSynthesis(
 export async function narrateSynastryDeepSynthesis(
   facts: SynastryFacts,
   context: SynastryDeepSynthesisContext,
-  locale: Locale = "fr"
+  locale: Locale = "fr",
+  progress?: ChapterProgress
 ): Promise<DeepSynthesisResult | null> {
-  return writeChaptersInParallel(SYSTEM_PROMPT_SYNASTRY[locale], buildSynastryUserPrompt(facts, context, locale), locale);
+  return writeChaptersInParallel(
+    SYSTEM_PROMPT_SYNASTRY[locale],
+    buildSynastryUserPrompt(facts, context, locale),
+    locale,
+    progress
+  );
 }
 
 /**

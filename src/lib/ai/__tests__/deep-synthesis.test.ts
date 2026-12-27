@@ -85,6 +85,47 @@ describe("narrateDeepSynthesis", () => {
     expect(result?.love).toBe("texte love");
   });
 
+  it("never rewrites chapters already written, and reports each new one", async () => {
+    process.env.ANTHROPIC_API_KEY = "test-key";
+    const fetchMock = vi.fn(async (_url: string, init: { body: string }) => {
+      const chapter = JSON.parse(init.body).messages[0].content.match(/UNIQUEMENT le chapitre « (\w+) »/)?.[1];
+      return {
+        ok: true,
+        json: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ text: `texte ${chapter}` }) }] }),
+      };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const saved: string[] = [];
+    const result = await narrateDeepSynthesis(MINIMAL_FACTS, { themeLabel: "thème natal" }, "fr", {
+      existing: { general: "déjà écrit", love: "déjà écrit aussi" },
+      onChapter: (chapter) => saved.push(chapter),
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(saved.sort()).toEqual(["career", "money", "spiritual"]);
+    expect(result?.general).toBe("déjà écrit");
+    expect(result?.money).toBe("texte money");
+  });
+
+  it("waits and retries when the API answers 429", async () => {
+    process.env.ANTHROPIC_API_KEY = "test-key";
+    let calls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: { body: string }) => {
+        calls++;
+        const chapter = JSON.parse(init.body).messages[0].content.match(/UNIQUEMENT le chapitre « (\w+) »/)?.[1];
+        if (calls === 1) return { ok: false, status: 429, headers: new Headers({ "retry-after": "0.01" }), text: async () => "rate_limit_error" };
+        return {
+          ok: true,
+          json: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ text: `texte ${chapter}` }) }] }),
+        };
+      })
+    );
+    const result = await narrateDeepSynthesis(MINIMAL_FACTS, { themeLabel: "thème natal" }, "fr");
+    expect(calls).toBe(6);
+    expect(result).not.toBeNull();
+  });
+
   it("returns null when the HTTP call fails", async () => {
     process.env.ANTHROPIC_API_KEY = "test-key";
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false })));
