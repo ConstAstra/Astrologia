@@ -16,7 +16,8 @@ import { ASPECT_META } from "@/lib/astro/interpretations/aspects";
 import { ASPECT_META_EN } from "@/lib/astro/interpretations/aspects.en";
 import { describeLifeMission } from "@/lib/astro/interpretations/life-mission";
 import { buildLunarNodeFacts } from "@/lib/astro/interpretations/lunar-node-facts";
-import { getOrGenerateLifeMissionSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { canNarrateDeepSynthesis, getOrGenerateLifeMissionSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { GrimoireWritingNotice } from "@/components/dashboard/GrimoireWriting";
 import { hasFeatureAccess } from "@/lib/billing/entitlements";
 import { canViewProfile } from "@/lib/friends";
 import { Card, Eyebrow, Badge } from "@/components/ui/Card";
@@ -141,13 +142,12 @@ export default async function MissionDeViePage({ params }: { params: Promise<{ i
 
   const lifeMissionAccess = await hasFeatureAccess(userId, { feature: "lifeMission", primaryProfileId: profile.id });
   let lifeMissionNarration = null;
+  const lifeMissionKey = { type: "lifeMission" as const, profileId: profile.id, locale };
   if (lifeMissionAccess) {
     const lunarNodeFacts = buildLunarNodeFacts(chart, aspects, locale);
-    lifeMissionNarration = await getOrGenerateLifeMissionSynthesis(
-      { type: "lifeMission", profileId: profile.id, locale },
-      lunarNodeFacts
-    );
+    lifeMissionNarration = await getOrGenerateLifeMissionSynthesis(lifeMissionKey, lunarNodeFacts);
   }
+  const lifeMissionPending = lifeMissionAccess && !lifeMissionNarration && canNarrateDeepSynthesis();
 
   return (
     <div>
@@ -185,6 +185,7 @@ export default async function MissionDeViePage({ params }: { params: Promise<{ i
 
         {lifeMissionAccess ? (
           <div className="mt-4 space-y-4">
+            {lifeMissionPending && <GrimoireWritingNotice cacheKey={lifeMissionKey} locale={locale} />}
             <Card className="overflow-hidden p-6">
               <div className="flex items-center justify-center gap-4 sm:gap-8">
                 <div className="flex flex-col items-center gap-2 text-center">

@@ -25,7 +25,8 @@ import {
 } from "@/lib/astro/interpretations/compose";
 import { composeCompositeChartDomains } from "@/lib/astro/interpretations/chart-domains";
 import { buildChartFacts } from "@/lib/astro/interpretations/chart-facts";
-import { getOrGenerateDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { canNarrateDeepSynthesis, getOrGenerateDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { GrimoireWriting } from "@/components/dashboard/GrimoireWriting";
 import {
   RELATIONSHIP_META,
   isRelationshipType,
@@ -266,12 +267,10 @@ export default async function CompositePage({
       ? `composite chart of a ${relationshipMeta[relationshipType].label.toLowerCase()}`
       : `thème composite (${relationshipMeta[relationshipType].label.toLowerCase()})`;
   const compositeFacts = buildChartFacts(composite, locale);
-  const grimoireDomains =
-    (await getOrGenerateDeepSynthesis(
-      { type: "composite", profileId: primaryProfileId, secondaryProfileId, relationshipType, locale },
-      compositeFacts,
-      { themeLabel: compositeThemeLabel }
-    )) ?? composeCompositeChartDomains(composite, relationshipType, locale);
+  const grimoireKey = { type: "composite" as const, profileId: primaryProfileId, secondaryProfileId, relationshipType, locale };
+  const narrated = await getOrGenerateDeepSynthesis(grimoireKey, compositeFacts, { themeLabel: compositeThemeLabel });
+  const grimoirePending = !narrated && canNarrateDeepSynthesis();
+  const grimoireDomains = narrated ?? composeCompositeChartDomains(composite, relationshipType, locale);
 
   function renderAspectCard(aspect: Aspect, key: number) {
     const note = getAspectNote(aspect.a, aspect.b, relationshipType);
@@ -311,14 +310,16 @@ export default async function CompositePage({
       </div>
 
       <div id="grimoire" className="mt-6 scroll-mt-24">
-        <GrimoireOpeningReveal
-          storageKey={`grimoire-opened:composite:${primaryProfileId}:${secondaryProfileId}`}
-          domains={grimoireDomains}
-          title={t.grimoireTitle}
-          subtitle={t.grimoireSubtitle}
-          aspectsNote={t.grimoireAspectsNote}
-          locale={locale}
-        />
+        <GrimoireWriting pending={grimoirePending} cacheKey={grimoireKey} title={t.grimoireTitle} locale={locale}>
+          <GrimoireOpeningReveal
+            storageKey={`grimoire-opened:composite:${primaryProfileId}:${secondaryProfileId}`}
+            domains={grimoireDomains}
+            title={t.grimoireTitle}
+            subtitle={t.grimoireSubtitle}
+            aspectsNote={t.grimoireAspectsNote}
+            locale={locale}
+          />
+        </GrimoireWriting>
         {isAdminEmail(currentUser.email) && <AdminRegenerateGrimoire profileIds={[a, b]} locale={locale} />}
       </div>
 

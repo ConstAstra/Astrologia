@@ -1354,3 +1354,44 @@ body {
     animation: none;
   }
 }
+
+/* Grimoire en cours d'écriture : trois points qui s'allument tour à tour. */
+.grimoire-writing {
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--gold) 10%, transparent), transparent 70%);
+}
+.grimoire-writing-quill {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.grimoire-writing-quill span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--gold-strong);
+  opacity: 0.25;
+  animation: grimoire-writing-dot 1.4s ease-in-out infinite;
+}
+.grimoire-writing-quill span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.grimoire-writing-quill span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes grimoire-writing-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grimoire-writing-quill span {
+    animation: none;
+    opacity: 0.6;
+  }
+}

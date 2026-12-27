@@ -114,6 +114,16 @@ function generateInBackground<T>(key: DeepSynthesisCacheKey, generate: () => Pro
   });
 }
 
+/** Vrai si le grimoire sera rédigé par Claude (clé configurée) : la page peut alors annoncer qu'il est en cours d'écriture. */
+export function canNarrateDeepSynthesis(): boolean {
+  return Boolean(process.env.ANTHROPIC_API_KEY);
+}
+
+/** Vrai dès qu'une version rédigée est en cache pour cette clé (utilisé par /api/grimoire/status). */
+export async function isDeepSynthesisReady(key: DeepSynthesisCacheKey): Promise<boolean> {
+  return (await getCachedRow<object>(key)) !== null;
+}
+
 export async function getCachedDeepSynthesis(key: DeepSynthesisCacheKey): Promise<DeepSynthesisResult | null> {
   return getCachedRow<DeepSynthesisResult>(key);
 }

@@ -18,7 +18,8 @@ import { ASPECT_META_EN } from "@/lib/astro/interpretations/aspects.en";
 import { describeAspect, describeHouseOverlay } from "@/lib/astro/interpretations/compose";
 import { composeSynastryChartDomains } from "@/lib/astro/interpretations/synastry-domains";
 import { buildSynastryFacts } from "@/lib/astro/interpretations/synastry-facts";
-import { ANON_LABEL_A, ANON_LABEL_B, getOrGenerateSynastryDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { ANON_LABEL_A, ANON_LABEL_B, canNarrateDeepSynthesis, getOrGenerateSynastryDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { GrimoireWriting } from "@/components/dashboard/GrimoireWriting";
 import { composeAllPlanetSignComparabilities } from "@/lib/astro/interpretations/planet-sign-comparability";
 import { SIGN_META } from "@/lib/astro/interpretations/signs";
 import { SIGN_META_EN } from "@/lib/astro/interpretations/signs.en";
@@ -302,14 +303,16 @@ export default async function SynastriePage({
   const anonLabelA = ANON_LABEL_A;
   const anonLabelB = ANON_LABEL_B;
   const synastryFacts = buildSynastryFacts(chartA, chartB, synastry, anonLabelA, anonLabelB, locale);
-  const grimoireDomains =
-    (await getOrGenerateSynastryDeepSynthesis(
-      { type: "synastry", profileId: primaryProfileId, secondaryProfileId, relationshipType, locale },
-      synastryFacts,
-      { relationshipLabel: relationshipMeta[relationshipType].label },
-      profileA.label,
-      profileB.label
-    )) ?? composeSynastryChartDomains(synastry, chartA, chartB, profileA.label, profileB.label, locale);
+  const grimoireKey = { type: "synastry" as const, profileId: primaryProfileId, secondaryProfileId, relationshipType, locale };
+  const narrated = await getOrGenerateSynastryDeepSynthesis(
+    grimoireKey,
+    synastryFacts,
+    { relationshipLabel: relationshipMeta[relationshipType].label },
+    profileA.label,
+    profileB.label
+  );
+  const grimoirePending = !narrated && canNarrateDeepSynthesis();
+  const grimoireDomains = narrated ?? composeSynastryChartDomains(synastry, chartA, chartB, profileA.label, profileB.label, locale);
   const signMap = locale === "en" ? SIGN_META_EN : SIGN_META;
 
   const moonA = signOf(chartA.points.moon.longitude);
@@ -405,14 +408,16 @@ export default async function SynastriePage({
       <Card className="mt-6 p-5 text-sm text-muted">{relationshipMeta[relationshipType].synastryFraming}</Card>
 
       <div className="mt-6">
-        <GrimoireOpeningReveal
-          storageKey={`grimoire-opened:synastry:${primaryProfileId}:${secondaryProfileId}`}
-          domains={grimoireDomains}
-          title={t.grimoireTitle}
-          subtitle={t.grimoireSubtitle}
-          aspectsNote={t.grimoireAspectsNote}
-          locale={locale}
-        />
+        <GrimoireWriting pending={grimoirePending} cacheKey={grimoireKey} title={t.grimoireTitle} locale={locale}>
+          <GrimoireOpeningReveal
+            storageKey={`grimoire-opened:synastry:${primaryProfileId}:${secondaryProfileId}`}
+            domains={grimoireDomains}
+            title={t.grimoireTitle}
+            subtitle={t.grimoireSubtitle}
+            aspectsNote={t.grimoireAspectsNote}
+            locale={locale}
+          />
+        </GrimoireWriting>
         {isAdminEmail(currentUser.email) && <AdminRegenerateGrimoire profileIds={[a, b]} locale={locale} />}
       </div>
 

@@ -36,7 +36,8 @@ import { ASPECT_META } from "@/lib/astro/interpretations/aspects";
 import { ASPECT_META_EN } from "@/lib/astro/interpretations/aspects.en";
 import { composeChartDomains } from "@/lib/astro/interpretations/chart-domains";
 import { buildChartFacts } from "@/lib/astro/interpretations/chart-facts";
-import { getOrGenerateDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { canNarrateDeepSynthesis, getOrGenerateDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { GrimoireWriting } from "@/components/dashboard/GrimoireWriting";
 import { buildDeepNatalFactLines } from "@/lib/astro/interpretations/natal-deep-facts";
 import { composeChartHighlights } from "@/lib/astro/interpretations/chart-highlights";
 import { hasFeatureAccess } from "@/lib/billing/entitlements";
@@ -270,16 +271,17 @@ export default async function ThemeNatalPage({
 
   const synthesisAccess = await hasFeatureAccess(userId, { feature: "synthesis", primaryProfileId: profile.id });
   let grimoireDomains = null;
+  let grimoirePending = false;
+  const grimoireKey = { type: "natal" as const, profileId: profile.id, locale };
   if (synthesisAccess) {
     const facts = buildChartFacts(chart, locale);
     const themeLabel = locale === "en" ? "natal chart" : "thème natal";
-    grimoireDomains =
-      (await getOrGenerateDeepSynthesis(
-        { type: "natal", profileId: profile.id, locale },
-        facts,
-        { themeLabel, extraFactLines: buildDeepNatalFactLines(chart, locale) }
-      )) ??
-      composeChartDomains(chart, locale);
+    const narrated = await getOrGenerateDeepSynthesis(grimoireKey, facts, {
+      themeLabel,
+      extraFactLines: buildDeepNatalFactLines(chart, locale),
+    });
+    grimoirePending = !narrated && canNarrateDeepSynthesis();
+    grimoireDomains = narrated ?? composeChartDomains(chart, locale);
   }
 
   function renderAspectCard(aspect: Aspect, key: number) {
@@ -462,14 +464,16 @@ export default async function ThemeNatalPage({
 
       <div id="grimoire" className="mt-6 scroll-mt-24">
         {grimoireDomains ? (
-          <GrimoireOpeningReveal
-            storageKey={`grimoire-opened:natal:${profile.id}`}
-            domains={grimoireDomains}
-            title={t.grimoireTitle}
-            subtitle={t.grimoireSubtitle}
-            aspectsNote={t.grimoireAspectsNote}
-            locale={locale}
-          />
+          <GrimoireWriting pending={grimoirePending} cacheKey={grimoireKey} title={t.grimoireTitle} locale={locale}>
+            <GrimoireOpeningReveal
+              storageKey={`grimoire-opened:natal:${profile.id}`}
+              domains={grimoireDomains}
+              title={t.grimoireTitle}
+              subtitle={t.grimoireSubtitle}
+              aspectsNote={t.grimoireAspectsNote}
+              locale={locale}
+            />
+          </GrimoireWriting>
         ) : (
           <UnlockGate feature="synthesis" profileIdA={profile.id} credits={user.credits} locale={locale} compact />
         )}

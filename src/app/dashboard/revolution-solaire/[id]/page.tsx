@@ -30,7 +30,8 @@ import {
 import { composeChartHighlights } from "@/lib/astro/interpretations/chart-highlights";
 import { composeSolarReturnDomains } from "@/lib/astro/interpretations/solar-return-domains";
 import { buildChartFacts } from "@/lib/astro/interpretations/chart-facts";
-import { getOrGenerateDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { canNarrateDeepSynthesis, getOrGenerateDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { GrimoireWriting } from "@/components/dashboard/GrimoireWriting";
 import type { Locale } from "@/lib/astro/interpretations/compose";
 import { Card, Eyebrow, Badge } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
@@ -203,14 +204,12 @@ export default async function SolarReturnPage({
   const aspects = computeAspects(returnChart.points, aspectKeys);
   const solarReturnThemeLabel = locale === "en" ? `solar return for ${window.year}` : `révolution solaire ${window.year}`;
   const solarReturnFacts = buildChartFacts(returnChart, locale);
-  const grimoireDomains =
-    (isPremium &&
-      (await getOrGenerateDeepSynthesis(
-        { type: "solarReturn", profileId: profile.id, year: window.year, locale },
-        solarReturnFacts,
-        { themeLabel: solarReturnThemeLabel }
-      ))) ||
-    composeSolarReturnDomains(returnChart, window.year, locale);
+  const grimoireKey = { type: "solarReturn" as const, profileId: profile.id, year: window.year, locale };
+  const narrated = isPremium
+    ? await getOrGenerateDeepSynthesis(grimoireKey, solarReturnFacts, { themeLabel: solarReturnThemeLabel })
+    : null;
+  const grimoirePending = isPremium && !narrated && canNarrateDeepSynthesis();
+  const grimoireDomains = narrated ?? composeSolarReturnDomains(returnChart, window.year, locale);
 
   const dateFormatter = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "fr-FR", {
     weekday: "long",
@@ -309,14 +308,16 @@ export default async function SolarReturnPage({
           </Card>
 
           <div id="grimoire" className="mt-6 scroll-mt-24">
-            <GrimoireOpeningReveal
-              storageKey={`grimoire-opened:solarReturn:${profile.id}:${window.year}`}
-              domains={grimoireDomains}
-              title={t.grimoireTitle}
-              subtitle={t.grimoireSubtitle}
-              aspectsNote={t.grimoireAspectsNote}
-              locale={locale}
-            />
+            <GrimoireWriting pending={grimoirePending} cacheKey={grimoireKey} title={t.grimoireTitle} locale={locale}>
+              <GrimoireOpeningReveal
+                storageKey={`grimoire-opened:solarReturn:${profile.id}:${window.year}`}
+                domains={grimoireDomains}
+                title={t.grimoireTitle}
+                subtitle={t.grimoireSubtitle}
+                aspectsNote={t.grimoireAspectsNote}
+                locale={locale}
+              />
+            </GrimoireWriting>
             {isAdminEmail(user.email) && <AdminRegenerateGrimoire profileIds={[profile.id]} locale={locale} />}
           </div>
 
