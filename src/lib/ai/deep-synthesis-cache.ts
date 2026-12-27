@@ -45,7 +45,7 @@ export function hasAnonymizationLeak(value: unknown): boolean {
   return ANONYMIZATION_LEAK.test(JSON.stringify(value));
 }
 
-export const SYNTHESIS_STYLE_SINCE = new Date("2026-12-27T13:30:00Z");
+export const SYNTHESIS_STYLE_SINCE = new Date("2026-12-27T14:53:00Z");
 
 async function getCachedRow<T>(key: DeepSynthesisCacheKey): Promise<T | null> {
   const row = await prisma.deepSynthesis.findFirst({
