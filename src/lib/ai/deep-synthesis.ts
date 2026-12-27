@@ -428,24 +428,12 @@ function buildSynastryUserPrompt(facts: SynastryFacts, context: SynastryDeepSynt
   return lines.join("\n");
 }
 
-const RESPONSE_SCHEMA = {
-  type: "object",
-  properties: {
-    general: { type: "string" },
-    love: { type: "string" },
-    money: { type: "string" },
-    career: { type: "string" },
-    spiritual: { type: "string" },
-  },
-  required: ["general", "love", "money", "career", "spiritual"],
-  additionalProperties: false,
-} as const;
-
 async function callSynthesisAPI<T extends object>(
   system: string,
   userPrompt: string,
   schema: object,
-  requiredKeys: (keyof T)[]
+  requiredKeys: (keyof T)[],
+  maxTokens = 16000
 ): Promise<T | null> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return null;
@@ -460,14 +448,16 @@ async function callSynthesisAPI<T extends object>(
       },
       body: JSON.stringify({
         model: process.env.ANTHROPIC_MODEL_SYNTHESIS || "claude-sonnet-5",
-        max_tokens: 16000,
+        max_tokens: maxTokens,
         thinking: { type: "adaptive" },
-        system,
+        // Les 5 chapitres partagent le même prompt système : mis en cache, il
+        // n'est facturé plein tarif qu'une fois.
+        system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: userPrompt }],
         output_config: { format: { type: "json_schema", schema } },
       }),
-      // Reste sous la durée maximale des pages (maxDuration = 300 s).
-      signal: AbortSignal.timeout(270_000),
+      // Juste sous la limite que Vercel impose aux pages (maxDuration = 300 s).
+      signal: AbortSignal.timeout(SYNTHESIS_TIMEOUT_MS),
     });
 
     if (!res.ok) {
@@ -493,6 +483,49 @@ async function callSynthesisAPI<T extends object>(
 }
 
 const DEEP_SYNTHESIS_KEYS: (keyof DeepSynthesisResult)[] = ["general", "love", "money", "career", "spiritual"];
+
+const SYNTHESIS_TIMEOUT_MS = 290_000;
+
+const CHAPTER_SCHEMA = {
+  type: "object",
+  properties: { text: { type: "string" } },
+  required: ["text"],
+  additionalProperties: false,
+} as const;
+
+function chapterInstruction(chapter: keyof DeepSynthesisResult, locale: Locale): string {
+  return locale === "en"
+    ? `\n\nFor this answer, write ONLY the "${chapter}" chapter, following the method and the output format above (same length, same closing questions paragraph), and return it as {"text": "..."}. The other four chapters are written separately from the same data and the same method: do not refer to them and do not repeat their content beyond what this chapter needs.`
+    : `\n\nPour cette réponse, rédige UNIQUEMENT le chapitre « ${chapter} », en suivant la méthode et le format de sortie ci-dessus (même longueur, même paragraphe de questions final), et rends-le sous la forme {"text": "..."}. Les quatre autres chapitres sont rédigés séparément, à partir des mêmes données et de la même méthode : n'y renvoie pas et ne reprends pas leur contenu au-delà de ce dont ce chapitre a besoin.`;
+}
+
+/**
+ * Écrit les 5 chapitres en parallèle (un appel chacun) plutôt qu'en une seule
+ * réponse : d'un seul tenant, la rédaction dépassait la limite de 5 minutes
+ * de Vercel et rien n'était enregistré. Un chapitre qui échoue est retenté
+ * une fois s'il reste assez de temps ; sinon, toute la synthèse est
+ * abandonnée (elle sera relancée à la prochaine visite).
+ */
+async function writeChaptersInParallel(system: string, userPrompt: string, locale: Locale): Promise<DeepSynthesisResult | null> {
+  const started = Date.now();
+  const writeOne = (chapter: keyof DeepSynthesisResult) =>
+    callSynthesisAPI<{ text: string }>(system, userPrompt + chapterInstruction(chapter, locale), CHAPTER_SCHEMA, ["text"], 8000);
+
+  const results = await Promise.all(DEEP_SYNTHESIS_KEYS.map(writeOne));
+  const missing = DEEP_SYNTHESIS_KEYS.filter((_, i) => !results[i]);
+  if (missing.length > 0) {
+    if (Date.now() - started > 140_000) {
+      console.error(`[ai] Chapitres non écrits (${missing.join(", ")}), plus assez de temps pour réessayer.`);
+      return null;
+    }
+    const retried = await Promise.all(missing.map(writeOne));
+    missing.forEach((chapter, i) => {
+      results[DEEP_SYNTHESIS_KEYS.indexOf(chapter)] = retried[i];
+    });
+  }
+  if (results.some((r) => !r)) return null;
+  return Object.fromEntries(DEEP_SYNTHESIS_KEYS.map((chapter, i) => [chapter, results[i]!.text])) as unknown as DeepSynthesisResult;
+}
 const LIFE_MISSION_KEYS: (keyof LifeMissionSynthesisResult)[] = ["comfort", "ruler", "synthesis"];
 
 /**
@@ -511,12 +544,7 @@ export async function narrateDeepSynthesis(
   context: DeepSynthesisContext,
   locale: Locale = "fr"
 ): Promise<DeepSynthesisResult | null> {
-  return callSynthesisAPI<DeepSynthesisResult>(
-    SYSTEM_PROMPT[locale],
-    buildUserPrompt(facts, context, locale),
-    RESPONSE_SCHEMA,
-    DEEP_SYNTHESIS_KEYS
-  );
+  return writeChaptersInParallel(SYSTEM_PROMPT[locale], buildUserPrompt(facts, context, locale), locale);
 }
 
 /**
@@ -532,12 +560,7 @@ export async function narrateSynastryDeepSynthesis(
   context: SynastryDeepSynthesisContext,
   locale: Locale = "fr"
 ): Promise<DeepSynthesisResult | null> {
-  return callSynthesisAPI<DeepSynthesisResult>(
-    SYSTEM_PROMPT_SYNASTRY[locale],
-    buildSynastryUserPrompt(facts, context, locale),
-    RESPONSE_SCHEMA,
-    DEEP_SYNTHESIS_KEYS
-  );
+  return writeChaptersInParallel(SYSTEM_PROMPT_SYNASTRY[locale], buildSynastryUserPrompt(facts, context, locale), locale);
 }
 
 /**

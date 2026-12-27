@@ -45,24 +45,44 @@ describe("narrateDeepSynthesis", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("parses a well-formed structured-output response", async () => {
+  it("writes the five chapters in parallel, one call each, and assembles them", async () => {
     process.env.ANTHROPIC_API_KEY = "test-key";
-    const body = {
-      general: "texte général",
-      love: "texte amour",
-      money: "texte argent",
-      career: "texte carrière",
-      spiritual: "texte spirituel",
-    };
+    const fetchMock = vi.fn(async (_url: string, init: { body: string }) => {
+      const prompt: string = JSON.parse(init.body).messages[0].content;
+      const chapter = prompt.match(/UNIQUEMENT le chapitre « (\w+) »/)?.[1];
+      return {
+        ok: true,
+        json: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ text: `texte ${chapter}` }) }] }),
+      };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await narrateDeepSynthesis(MINIMAL_FACTS, { themeLabel: "thème natal" }, "fr");
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(result).toEqual({
+      general: "texte general",
+      love: "texte love",
+      money: "texte money",
+      career: "texte career",
+      spiritual: "texte spiritual",
+    });
+  });
+
+  it("retries a failed chapter once", async () => {
+    process.env.ANTHROPIC_API_KEY = "test-key";
+    let loveFailures = 0;
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(body) }] }),
-      }))
+      vi.fn(async (_url: string, init: { body: string }) => {
+        const chapter = JSON.parse(init.body).messages[0].content.match(/UNIQUEMENT le chapitre « (\w+) »/)?.[1];
+        if (chapter === "love" && loveFailures++ === 0) return { ok: false, text: async () => "overloaded" };
+        return {
+          ok: true,
+          json: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ text: `texte ${chapter}` }) }] }),
+        };
+      })
     );
     const result = await narrateDeepSynthesis(MINIMAL_FACTS, { themeLabel: "thème natal" }, "fr");
-    expect(result).toEqual(body);
+    expect(result?.love).toBe("texte love");
   });
 
   it("returns null when the HTTP call fails", async () => {

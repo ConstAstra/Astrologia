@@ -17,7 +17,7 @@ export interface GrimoireCacheKey {
 const POLL_MS = 8000;
 // Au-delà, la rédaction a échoué ou a été coupée : on cesse d'attendre et on
 // propose la version de base (la prochaine visite relancera une rédaction).
-const GIVE_UP_MS = 5 * 60 * 1000;
+const GIVE_UP_MS = 6 * 60 * 1000;
 
 const T = {
   fr: {
