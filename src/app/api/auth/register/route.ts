@@ -43,6 +43,7 @@ function buildSchema(locale: Locale) {
     password: z.string().min(8, m.passwordMin),
     name: z.string().trim().min(1).max(100).optional(),
     ref: z.string().trim().min(1).max(20).optional(),
+    dailyHoroscopeOptIn: z.boolean().optional(),
   });
 }
 
@@ -94,6 +95,7 @@ export async function POST(request: Request) {
             name,
             referralCode: generateReferralCode(),
             referredByUserId: referrer?.id,
+            dailyHoroscopeOptIn: parsed.data.dailyHoroscopeOptIn === true,
           },
         });
         break;

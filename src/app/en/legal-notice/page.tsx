@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Card } from "@/components/ui/Card";
+import { LEGAL_IDENTITY, legalAddress, legalValue } from "@/lib/legal-identity";
 
 export const metadata: Metadata = { title: "Legal notice — Astrologium" };
 
@@ -15,7 +16,7 @@ export default function LegalNoticeEnPage() {
           <h1 className="font-display text-4xl">Legal notice</h1>
           <Card className="mt-8 space-y-6 p-8 text-sm leading-relaxed text-muted">
             <p className="rounded-lg border border-terracotta/40 bg-terracotta/10 p-4 text-terracotta">
-              The postal code and city of the registered address remain to be completed; no identity
+              The operator&apos;s full name and the postal code and city of the registered address remain to be completed; no identity
               information is invented in the meantime. The rest of this page reflects the service&apos;s
               real configuration.
             </p>
@@ -23,14 +24,14 @@ export default function LegalNoticeEnPage() {
             <div>
               <h2 className="font-display text-xl text-foreground">Publisher</h2>
               <p className="mt-2">
-                Trade name: Constastra<br />
+                Trade name: {LEGAL_IDENTITY.tradeName}<br />
                 Legal form: Sole proprietorship (French micro-entreprise), registered with the French
                 business registry (Guichet unique / INPI)<br />
-                Operator&apos;s full name: ConstAstra<br />
-                Registered address: 8bis Rue Abel, [TO COMPLETE — postal code and city]<br />
-                Registration number (SIRET): 108 585 415 00012<br />
+                Operator&apos;s full name: {legalValue(LEGAL_IDENTITY.operatorFullName, "en")}<br />
+                Registered address: {legalAddress("en")}, France<br />
+                Registration number (SIRET): {LEGAL_IDENTITY.siret}<br />
                 Publication director: the operator named above<br />
-                Contact: constastra25@gmail.com
+                Contact: {LEGAL_IDENTITY.contactEmail}
               </p>
             </div>
 

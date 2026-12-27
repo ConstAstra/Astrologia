@@ -44,7 +44,7 @@ export async function recordDailyActivity(
 
   await prisma.user.update({
     where: { id: userId },
-    data: { currentStreak, longestStreak, lastActiveDate: today },
+    data: { currentStreak, longestStreak, lastActiveDate: today, inactivityWarningSentAt: null },
   });
 
   return { currentStreak, longestStreak, isNewMilestone: MILESTONES.includes(currentStreak), isNewRecord };

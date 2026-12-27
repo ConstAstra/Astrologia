@@ -20,6 +20,7 @@ const TEXT: Record<
     loading: string;
     submitLogin: string;
     submitRegister: string;
+    horoscopeOptIn: string;
   }
 > = {
   fr: {
@@ -31,6 +32,7 @@ const TEXT: Record<
     loading: "Un instant…",
     submitLogin: "Se connecter",
     submitRegister: "Créer mon compte",
+    horoscopeOptIn: "Recevoir l'horoscope du jour par e-mail (désinscription possible à tout moment, en un clic)",
   },
   en: {
     firstName: "First name",
@@ -41,6 +43,7 @@ const TEXT: Record<
     loading: "One moment…",
     submitLogin: "Log in",
     submitRegister: "Create my account",
+    horoscopeOptIn: "Receive the daily horoscope by email (unsubscribe at any time, in one click)",
   },
 };
 
@@ -62,7 +65,11 @@ export function AuthForm({ mode, locale = "fr" }: { mode: "login" | "register"; 
       password: form.get("password"),
       locale,
       ...(mode === "register"
-        ? { name: form.get("name") || undefined, ref: searchParams.get("ref") || undefined }
+        ? {
+            name: form.get("name") || undefined,
+            ref: searchParams.get("ref") || undefined,
+            dailyHoroscopeOptIn: form.get("dailyHoroscopeOptIn") === "on",
+          }
         : {}),
     };
 
@@ -126,6 +133,18 @@ export function AuthForm({ mode, locale = "fr" }: { mode: "login" | "register"; 
         />
         {mode === "register" && <p className="mt-1 text-xs text-muted/70">{t.passwordHint}</p>}
       </div>
+
+      {mode === "register" && (
+        <label className="flex items-start gap-2.5 text-sm text-muted" htmlFor="dailyHoroscopeOptIn">
+          <input
+            id="dailyHoroscopeOptIn"
+            name="dailyHoroscopeOptIn"
+            type="checkbox"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--gold-strong)]"
+          />
+          <span>{t.horoscopeOptIn}</span>
+        </label>
+      )}
 
       {error && <p className="text-sm text-terracotta">{error}</p>}
 

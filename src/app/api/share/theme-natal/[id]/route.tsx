@@ -145,6 +145,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const fieldLabel = locale === "en" ? "NAME" : "NOM";
   const dobLabel = locale === "en" ? "BORN" : "NÉ(E) LE";
+  // Jour et mois seulement : la date complète (avec l'année) est une donnée
+  // identifiante qui n'a pas sa place sur une image destinée à circuler
+  // (voir la politique de confidentialité, « Données de naissance »).
+  const birthDayMonth = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${profile.birthDate}T12:00:00Z`));
   const cardTitle = locale === "en" ? "ASTRAL ID CARD" : "CARTE D'IDENTITÉ ASTRALE";
   const ctaLine = locale === "en" ? "Get yours, free" : "La tienne, gratuite";
   const legalLine = locale === "en" ? "No legal value" : "Sans valeur légale";
@@ -251,7 +259,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                   <div style={{ display: "flex", fontSize: s(16, 20), color: "#c9a8ad", letterSpacing: 2 }}>
                     {dobLabel}
                   </div>
-                  <div style={{ display: "flex", fontSize: s(26, 34), color: "#f2b799" }}>{profile.birthDate}</div>
+                  <div style={{ display: "flex", fontSize: s(26, 34), color: "#f2b799" }}>{birthDayMonth}</div>
                 </div>
                 <div style={{ display: "flex", fontSize: s(18, 22), color: "#71768e", letterSpacing: 1 }}>
                   N° {serialFromId(profile.id)}

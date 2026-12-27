@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Card } from "@/components/ui/Card";
+import { LEGAL_IDENTITY, legalAddress, legalValue } from "@/lib/legal-identity";
 
 export const metadata: Metadata = { title: "Mentions légales — Astrologium" };
 
@@ -15,7 +16,7 @@ export default function MentionsLegalesPage() {
           <h1 className="font-display text-4xl">Mentions légales</h1>
           <Card className="mt-8 space-y-6 p-8 text-sm leading-relaxed text-muted">
             <p className="rounded-lg border border-terracotta/40 bg-terracotta/10 p-4 text-terracotta">
-              Le code postal et la ville de l&apos;établissement restent à compléter ; aucune information
+              Le nom complet de l&apos;exploitant, ainsi que le code postal et la ville de l&apos;établissement, restent à compléter ; aucune information
               d&apos;identité n&apos;est inventée en attendant. Le reste de cette page reflète la
               configuration réelle du service.
             </p>
@@ -23,14 +24,14 @@ export default function MentionsLegalesPage() {
             <div>
               <h2 className="font-display text-xl text-foreground">Éditeur du site</h2>
               <p className="mt-2">
-                Nom commercial : Constastra<br />
+                Nom commercial : {LEGAL_IDENTITY.tradeName}<br />
                 Forme juridique : Entreprise individuelle (micro-entreprise), immatriculée auprès du
                 Guichet unique (INPI)<br />
-                Nom et prénom de l&apos;exploitant : ConstAstra<br />
-                Adresse de l&apos;établissement : 8bis Rue Abel, [À COMPLÉTER — code postal et ville]<br />
-                SIRET : 108 585 415 00012<br />
+                Nom et prénom de l&apos;exploitant : {legalValue(LEGAL_IDENTITY.operatorFullName)}<br />
+                Adresse de l&apos;établissement : {legalAddress()}<br />
+                SIRET : {LEGAL_IDENTITY.siret}<br />
                 Directeur de la publication : l&apos;exploitant nommé ci-dessus<br />
-                Contact : constastra25@gmail.com
+                Contact : {LEGAL_IDENTITY.contactEmail}
               </p>
             </div>
 
