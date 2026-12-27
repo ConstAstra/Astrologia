@@ -9,6 +9,7 @@ import { listFriendSelfProfiles } from "@/lib/friends";
 import { computeNatalChart } from "@/lib/astro/chart";
 import { computeSynastry } from "@/lib/astro/synastry";
 import { computeCompatibilityScore, compatibilityPunchline } from "@/lib/astro/compatibility-score";
+import { computeLoveReading } from "@/lib/astro/love-synastry";
 import { isRelationshipType } from "@/lib/astro/interpretations/relationship";
 import { computeBigThree } from "@/lib/astro/dominance";
 import type { AvatarOverrides } from "@/components/avatar/avatarTraits";
@@ -125,7 +126,11 @@ export async function GET(request: Request) {
   );
 
   const synastry = computeSynastry(chartA, chartB);
-  const { percentage } = computeCompatibilityScore(synastry.aspects);
+  // Même correction que sur la page synastrie, pour que la carte partagée
+  // affiche le même pourcentage que l'onglet amoureux.
+  const loveBonus =
+    relationshipType === "romantique" ? computeLoveReading(chartA, chartB, "A", "B", locale).scoreBonus : undefined;
+  const { percentage } = computeCompatibilityScore(synastry.aspects, { bonus: loveBonus });
   const { text: punchline, color: punchlineColor } = compatibilityPunchline(
     percentage,
     synastry.aspects,

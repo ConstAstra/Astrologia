@@ -227,6 +227,44 @@ function asteroidEclipticOf(elements: KeplerianElements, time: Astronomy.AstroTi
   return { longitude, latitude };
 }
 
+/**
+ * Longitude/latitude écliptique géocentrique (écliptique de la date) d'un
+ * corps décrit par ses éléments képlériens, sans le rattacher à une clé de
+ * point du thème. Sert aux points utilisés par une seule lecture (Cérès dans
+ * la synastrie amoureuse) sans les injecter dans ASTEROID_KEYS, voir
+ * types.ts.
+ */
+export function keplerianLongitude(elements: KeplerianElements, time: Astronomy.AstroTime): number {
+  return asteroidEclipticOf(elements, time).longitude;
+}
+
+// 1 Cérès, planète naine de la ceinture principale. Éléments moyens (JPL),
+// avec l'anomalie moyenne rattachée au passage au périhélie de décembre
+// 2022 (M = 0). Mêmes limites que Junon (voir la note en tête de section) ;
+// l'orbite de Cérès, presque circulaire, s'y prête plutôt mieux.
+export const CERES_ELEMENTS: KeplerianElements = {
+  epochJd: 2459920.5,
+  a: 2.7675,
+  e: 0.0785,
+  i: 10.594,
+  node: 80.305,
+  peri: 73.597,
+  meanAnomalyAtEpoch: 0,
+};
+
+/**
+ * Lilith (Lune noire moyenne) : l'apogée moyen de l'orbite lunaire, soit le
+ * périgée moyen + 180° (Meeus, "Astronomical Algorithms" ch. 50). Comme pour
+ * le nœud, la version moyenne est la plus utilisée : la Lilith « vraie »
+ * oscille de plusieurs dizaines de degrés en quelques jours.
+ */
+export function meanLilithLongitude(time: Astronomy.AstroTime): number {
+  const T = time.tt / 36525;
+  const perigee =
+    83.3532465 + 4069.0137287 * T - 0.01032 * T * T - (T * T * T) / 80053 + (T * T * T * T) / 18999000;
+  return normalizeDegrees(perigee + 180);
+}
+
 export function computeAsteroidPoint(key: AsteroidKey, time: Astronomy.AstroTime): EclipticPoint {
   const elements = ASTEROID_ELEMENTS[key];
   const here = asteroidEclipticOf(elements, time);

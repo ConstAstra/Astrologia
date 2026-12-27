@@ -65,8 +65,19 @@ export interface CompatibilityScore {
  * indication ludique, pas une prédiction — cohérent avec le disclaimer déjà
  * affiché ailleurs dans l'app ("sans valeur prédictive garantie").
  */
-export function computeCompatibilityScore(aspects: SynastryAspect[]): CompatibilityScore {
-  let raw = 0;
+export function computeCompatibilityScore(
+  aspects: SynastryAspect[],
+  options: {
+    /**
+     * Correction ajoutée au score brut avant normalisation : dans l'onglet
+     * amoureux, les signatures de la lecture amoureuse (love-synastry.ts),
+     * comme Junon sur le Descendant de l'autre, qu'une simple somme
+     * d'aspects ne voit pas (elle y lit même une opposition à l'Ascendant).
+     */
+    bonus?: number;
+  } = {}
+): CompatibilityScore {
+  let raw = options.bonus ?? 0;
 
   for (const asp of aspects) {
     const base = ASPECT_BASE_SCORE[asp.aspect] ?? 0;

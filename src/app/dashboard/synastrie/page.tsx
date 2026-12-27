@@ -5,6 +5,7 @@ import { canonicalPair, hasFeatureAccess } from "@/lib/billing/entitlements";
 import { computeNatalChart } from "@/lib/astro/chart";
 import { computeSynastry } from "@/lib/astro/synastry";
 import { computeCompatibilityScore, compatibilityPunchline } from "@/lib/astro/compatibility-score";
+import { computeLoveReading } from "@/lib/astro/love-synastry";
 import { quickSunSign } from "@/lib/astro/quick";
 import { signOf } from "@/lib/astro/signs";
 import type { AvatarOverrides } from "@/components/avatar/avatarTraits";
@@ -37,6 +38,7 @@ import { PixelAvatar } from "@/components/avatar/PixelAvatar";
 import { UnlockGate } from "@/components/billing/UnlockGate";
 import { SynastryWheel } from "@/components/chart/SynastryWheel";
 import { GrimoireOpeningReveal } from "@/components/dashboard/GrimoireOpeningReveal";
+import { LoveReading } from "@/components/dashboard/LoveReading";
 import { PLANET_KEYS } from "@/lib/astro/types";
 import type { PointKey } from "@/lib/astro/types";
 
@@ -269,7 +271,15 @@ export default async function SynastriePage({
 
   const synastry = computeSynastry(chartA, chartB);
   const majorAspects = synastry.aspects.filter((asp) => asp.major);
-  const { percentage: compatibilityPercentage } = computeCompatibilityScore(synastry.aspects);
+  // Onglet amoureux : la lecture amoureuse (signatures comme Junon sur le
+  // Descendant de l'autre) s'affiche et corrige aussi le pourcentage.
+  const loveReading =
+    relationshipType === "romantique"
+      ? computeLoveReading(chartA, chartB, profileA.label, profileB.label, locale)
+      : null;
+  const { percentage: compatibilityPercentage } = computeCompatibilityScore(synastry.aspects, {
+    bonus: loveReading?.scoreBonus,
+  });
   const { text: compatibilityPunch, color: compatibilityPunchColor } = compatibilityPunchline(
     compatibilityPercentage,
     synastry.aspects,
@@ -392,6 +402,17 @@ export default async function SynastriePage({
           locale={locale}
         />
       </div>
+
+      {loveReading && (
+        <LoveReading
+          reading={loveReading}
+          labelA={profileA.label}
+          labelB={profileB.label}
+          reliableA={chartA.hasReliableHouses}
+          reliableB={chartB.hasReliableHouses}
+          locale={locale}
+        />
+      )}
 
       {chartA.hasReliableHouses && (
         <section className="mt-10">
