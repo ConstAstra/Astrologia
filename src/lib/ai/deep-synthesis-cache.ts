@@ -26,6 +26,12 @@ export interface DeepSynthesisCacheKey {
   locale: Locale;
 }
 
+// Les synthèses rédigées avant cette date suivaient les anciennes consignes
+// (liste de placements avec degrés et dignités) : on les ignore pour qu'elles
+// soient réécrites dans le style « réflexion psychologique ». À avancer à
+// chaque refonte des consignes de deep-synthesis.ts.
+export const SYNTHESIS_STYLE_SINCE = new Date("2026-12-27T13:30:00Z");
+
 async function getCachedRow<T>(key: DeepSynthesisCacheKey): Promise<T | null> {
   const row = await prisma.deepSynthesis.findFirst({
     where: {
@@ -35,6 +41,7 @@ async function getCachedRow<T>(key: DeepSynthesisCacheKey): Promise<T | null> {
       year: key.year ?? null,
       relationshipType: key.relationshipType ?? null,
       locale: key.locale,
+      generatedAt: { gte: SYNTHESIS_STYLE_SINCE },
     },
     orderBy: { generatedAt: "desc" },
   });

@@ -1269,6 +1269,29 @@ body {
   content: " ·";
 }
 
+/* Questions de fin de chapitre */
+.grimoire-question {
+  margin-top: 1.6rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--p-gold) 45%, transparent);
+  border-left: 3px solid var(--p-rubric);
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--p-gold) 8%, transparent);
+  font-style: italic;
+}
+.grimoire-question p {
+  margin: 0;
+}
+.grimoire-question .grimoire-question-label {
+  font-style: normal;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--p-rubric);
+  margin-bottom: 0.25rem;
+}
+
 /* Bas de page */
 .grimoire-nav {
   display: flex;

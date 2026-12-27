@@ -59,6 +59,10 @@ const TEXT: Record<
   },
 };
 
+// Paragraphe de questions qui clôt chaque chapitre (voir les consignes de
+// deep-synthesis.ts) : mis en encadré plutôt que fondu dans le texte.
+const QUESTION_LEAD = /^(À vous demander(?:, à deux)?|Questions to ask (?:yourself|each other))\s*:/;
+
 function paragraphsOf(text: string) {
   return text
     .split(/\n{2,}/)
@@ -276,13 +280,22 @@ export function GrimoireReveal({
                 </div>
 
                 <div className="grimoire-body mt-7 lg:mt-9">
-                  {paragraphs.map((paragraph, i) =>
-                    i === 0 ? (
+                  {paragraphs.map((paragraph, i) => {
+                    const question = QUESTION_LEAD.exec(paragraph);
+                    if (question) {
+                      return (
+                        <aside key={i} className="grimoire-question">
+                          <p className="grimoire-question-label">{question[1]}</p>
+                          <p>{paragraph.slice(question[0].length).trim()}</p>
+                        </aside>
+                      );
+                    }
+                    return i === 0 ? (
                       <IlluminatedParagraph key={i} text={paragraph} render={render} id={`${active}-${i}`} />
                     ) : (
                       <p key={i}>{render(paragraph, `${active}-${i}`)}</p>
-                    )
-                  )}
+                    );
+                  })}
                 </div>
 
                 <div className="mt-10 grid grid-cols-[1fr_auto_1fr] items-end gap-3 border-t border-[var(--p-rule)] pt-5">

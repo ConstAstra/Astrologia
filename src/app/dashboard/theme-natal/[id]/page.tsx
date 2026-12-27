@@ -35,6 +35,7 @@ import { ASPECT_META_EN } from "@/lib/astro/interpretations/aspects.en";
 import { composeChartDomains } from "@/lib/astro/interpretations/chart-domains";
 import { buildChartFacts } from "@/lib/astro/interpretations/chart-facts";
 import { getOrGenerateDeepSynthesis } from "@/lib/ai/deep-synthesis-cache";
+import { buildDeepNatalFactLines } from "@/lib/astro/interpretations/natal-deep-facts";
 import { composeChartHighlights } from "@/lib/astro/interpretations/chart-highlights";
 import { hasFeatureAccess } from "@/lib/billing/entitlements";
 import { canViewProfile } from "@/lib/friends";
@@ -271,7 +272,11 @@ export default async function ThemeNatalPage({
     const facts = buildChartFacts(chart, locale);
     const themeLabel = locale === "en" ? "natal chart" : "thème natal";
     grimoireDomains =
-      (await getOrGenerateDeepSynthesis({ type: "natal", profileId: profile.id, locale }, facts, { themeLabel })) ??
+      (await getOrGenerateDeepSynthesis(
+        { type: "natal", profileId: profile.id, locale },
+        facts,
+        { themeLabel, extraFactLines: buildDeepNatalFactLines(chart, locale) }
+      )) ??
       composeChartDomains(chart, locale);
   }
 
