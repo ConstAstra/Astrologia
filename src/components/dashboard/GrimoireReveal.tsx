@@ -21,9 +21,8 @@ const TEXT: Record<
     minutes: (n: number) => string;
     previous: string;
     next: string;
-    read: string;
-    progress: (done: number, total: number) => string;
     end: string;
+    progress: (done: number, total: number) => string;
     tip: RegExp;
     planets: string[];
     signs: string[];
@@ -32,14 +31,13 @@ const TEXT: Record<
 > = {
   fr: {
     labels: { general: "Vue d'ensemble", love: "Amour", money: "Argent", career: "Carrière", spiritual: "Spiritualité" },
-    contents: "Sommaire",
+    contents: "Table des chapitres",
     chapter: (n) => `Chapitre ${n}`,
-    minutes: (n) => `${n} min de lecture`,
+    minutes: (n) => `${n} min`,
     previous: "Chapitre précédent",
     next: "Chapitre suivant",
-    read: "lu",
-    progress: (done: number, total: number) => `${done} chapitre${done > 1 ? "s" : ""} lu${done > 1 ? "s" : ""} sur ${total}`,
     end: "Fin du grimoire",
+    progress: (done, total) => `${done} chapitre${done > 1 ? "s" : ""} lu${done > 1 ? "s" : ""} sur ${total}`,
     tip: /(Ce qui aide\s?:[^.!?]*[.!?])/,
     planets: ["Soleil", "Lune", "Mercure", "Vénus", "Mars", "Jupiter", "Saturne", "Uranus", "Neptune", "Pluton", "Ascendant", "Milieu du Ciel", "Nœud Nord", "Chiron", "Junon"],
     signs: ["Bélier", "Taureau", "Gémeaux", "Cancer", "Lion", "Vierge", "Balance", "Scorpion", "Sagittaire", "Capricorne", "Verseau", "Poissons"],
@@ -47,14 +45,13 @@ const TEXT: Record<
   },
   en: {
     labels: { general: "Overview", love: "Love", money: "Money", career: "Career", spiritual: "Spiritual" },
-    contents: "Contents",
+    contents: "Chapters",
     chapter: (n) => `Chapter ${n}`,
-    minutes: (n) => `${n} min read`,
+    minutes: (n) => `${n} min`,
     previous: "Previous chapter",
     next: "Next chapter",
-    read: "read",
-    progress: (done: number, total: number) => `${done} of ${total} chapters read`,
     end: "End of the grimoire",
+    progress: (done, total) => `${done} of ${total} chapters read`,
     tip: /(What helps\s?:[^.!?]*[.!?])/,
     planets: ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Ascendant", "Midheaven", "North Node", "Chiron", "Juno"],
     signs: ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"],
@@ -106,11 +103,28 @@ function useRichText(locale: Locale) {
   }, [locale]);
 }
 
+/** Premier paragraphe avec sa lettrine enluminée (la lettre dans un cadre doré). */
+function IlluminatedParagraph({ text, render, id }: { text: string; render: (p: string, k: string) => ReactNode[]; id: string }) {
+  const match = text.match(/^\p{L}/u);
+  if (!match) return <p>{render(text, id)}</p>;
+  const letter = match[0];
+  return (
+    <p className="grimoire-first">
+      <span className="grimoire-initial" aria-hidden="true">
+        <span>{letter}</span>
+      </span>
+      <span className="sr-only">{letter}</span>
+      {render(text.slice(letter.length), id)}
+    </p>
+  );
+}
+
 /**
- * Le grimoire de synthèse : un livre ouvert, avec son sommaire de cinq
- * chapitres à gauche (ou en bandeau sur mobile) et la page du chapitre à
- * droite (emblème qui se trace, lettrine, conseils mis en relief, passage
- * au chapitre suivant). Volontairement sans détail d'aspect (déjà couvert
+ * Le grimoire de synthèse : un livre ouvert sur deux pages de parchemin.
+ * À gauche, l'ouverture du chapitre (médaillon, titre) et la table des
+ * chapitres ; à droite, le texte avec sa lettrine enluminée. Changer de
+ * chapitre tourne la page. Sur mobile, une seule page, avec les chapitres
+ * en bandeau au-dessus. Volontairement sans détail d'aspect (déjà couvert
  * plus bas sur la page) : `aspectsNote` le rappelle une seule fois.
  */
 export function GrimoireReveal({
@@ -129,18 +143,28 @@ export function GrimoireReveal({
   const t = TEXT[locale];
   const chapters = useMemo(() => CHAPTER_ORDER.filter((key) => domains[key]?.trim()), [domains]);
   const [active, setActive] = useState<ChapterKey>(chapters[0] ?? "general");
+  const [direction, setDirection] = useState<"next" | "prev">("next");
   const [visited, setVisited] = useState<Set<ChapterKey>>(() => new Set([chapters[0] ?? "general"]));
   const rootRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<Partial<Record<ChapterKey, HTMLButtonElement | null>>>({});
+  const tabRefs = useRef<Partial<Record<string, HTMLButtonElement | null>>>({});
   const render = useRichText(locale);
 
   const index = Math.max(0, chapters.indexOf(active));
+  const numeral = ROMAN[CHAPTER_ORDER.indexOf(active)];
   const paragraphs = paragraphsOf(domains[active] ?? "");
 
   function go(key: ChapterKey, { scroll = false, focus = false } = {}) {
-    setActive(key);
-    setVisited((prev) => new Set(prev).add(key));
-    if (focus) tabRefs.current[key]?.focus();
+    if (key !== active) {
+      setDirection(chapters.indexOf(key) > index ? "next" : "prev");
+      setActive(key);
+      setVisited((prev) => new Set(prev).add(key));
+    }
+    if (focus) {
+      // Deux listes de chapitres existent (bandeau mobile, table de la page
+      // de gauche) : on donne le focus à celle qui est affichée.
+      const candidates = [tabRefs.current[`strip-${key}`], tabRefs.current[`toc-${key}`]];
+      candidates.find((el) => el && el.offsetParent !== null)?.focus();
+    }
     if (scroll && rootRef.current) {
       const top = rootRef.current.getBoundingClientRect().top;
       if (top < 0) rootRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -151,12 +175,28 @@ export function GrimoireReveal({
     const delta = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
     if (!delta) return;
     e.preventDefault();
-    const next = chapters[(index + delta + chapters.length) % chapters.length];
-    go(next, { focus: true });
+    go(chapters[(index + delta + chapters.length) % chapters.length], { focus: true });
   }
 
   const prevKey = index > 0 ? chapters[index - 1] : null;
   const nextKey = index < chapters.length - 1 ? chapters[index + 1] : null;
+
+  function tabProps(key: ChapterKey, list: "strip" | "toc") {
+    const isActive = key === active;
+    return {
+      type: "button" as const,
+      role: "tab",
+      id: `grimoire-${list}-${key}`,
+      "aria-selected": isActive,
+      "aria-controls": "grimoire-page",
+      tabIndex: isActive ? 0 : -1,
+      onClick: () => go(key),
+      onKeyDown: onTabKey,
+      ref: (el: HTMLButtonElement | null) => {
+        tabRefs.current[`${list}-${key}`] = el;
+      },
+    };
+  }
 
   return (
     <div ref={rootRef} className={`grimoire ${grimoireDisplay.variable} ${grimoireBody.variable} scroll-mt-24`}>
@@ -173,96 +213,102 @@ export function GrimoireReveal({
           <GrimoireDivider className="mx-auto mt-5 h-3.5 w-60 text-gold-strong" />
         </header>
 
-        <div className="relative grid grid-cols-[minmax(0,1fr)] gap-0 px-3 pb-4 pt-6 sm:px-6 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:pb-8">
-          <nav aria-label={t.contents} className="min-w-0 lg:pt-2">
-            <p className="mb-3 hidden text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-muted lg:block">{t.contents}</p>
-            <div
-              role="tablist"
-              className="grimoire-toc -mx-3 flex snap-x gap-2 overflow-x-auto px-3 pb-3 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0"
-            >
-              {chapters.map((key, i) => {
-                const isActive = key === active;
-                return (
+        {/* Bandeau de chapitres (mobile et tablette) */}
+        <div role="tablist" aria-label={t.contents} className="grimoire-strip mt-6 flex snap-x gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
+          {chapters.map((key) => (
+            <button key={key} {...tabProps(key, "strip")} className={`grimoire-strip-item snap-start ${key === active ? "is-active" : ""}`}>
+              <span className="grimoire-numeral">{ROMAN[CHAPTER_ORDER.indexOf(key)]}</span>
+              <span className="whitespace-nowrap text-sm">{t.labels[key]}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="relative px-2 pb-6 pt-5 sm:px-5 lg:px-8 lg:pb-10 lg:pt-8">
+          <div className="grimoire-book">
+            {/* Page de gauche : ouverture du chapitre et table des chapitres */}
+            <section className="grimoire-leaf grimoire-verso hidden lg:flex">
+              <p className="grimoire-running">{title}</p>
+              <div key={`opener-${active}`} className="grimoire-opener flex flex-1 flex-col items-center justify-center py-6 text-center">
+                <div className="grimoire-medallion">
+                  <GrimoireEmblem chapter={active} className="h-20 w-20" />
+                </div>
+                <p className="grimoire-rubric mt-6">{t.chapter(numeral)}</p>
+                <h3 className="grimoire-chapter-title mt-1 text-[3.4rem]">{t.labels[active]}</h3>
+                <GrimoireDivider className="mt-3 h-3 w-40 text-[var(--p-gold)]" />
+              </div>
+
+              <div role="tablist" aria-orientation="vertical" aria-label={t.contents}>
+                <p className="grimoire-rubric mb-2 text-center">{t.contents}</p>
+                {chapters.map((key) => (
                   <button
                     key={key}
-                    ref={(el) => {
-                      tabRefs.current[key] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={`grimoire-tab-${key}`}
-                    aria-selected={isActive}
-                    aria-controls="grimoire-page"
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => go(key)}
-                    onKeyDown={onTabKey}
-                    className={`grimoire-toc-item group snap-start ${isActive ? "is-active" : ""}`}
+                    {...tabProps(key, "toc")}
+                    className={`grimoire-toc-row ${key === active ? "is-active" : ""} ${visited.has(key) ? "is-read" : ""}`}
                   >
-                    <span className="grimoire-numeral">{ROMAN[CHAPTER_ORDER.indexOf(key)] ?? i + 1}</span>
-                    <span className="flex min-w-0 flex-1 flex-col items-start text-left">
-                      <span className="whitespace-nowrap text-sm font-medium">{t.labels[key]}</span>
-                      <span className="hidden text-[0.7rem] text-muted lg:block">{t.minutes(readingMinutes(domains[key]))}</span>
-                    </span>
-                    {visited.has(key) && !isActive && (
-                      <span className="hidden text-[0.65rem] uppercase tracking-wider text-sage lg:inline">{t.read}</span>
-                    )}
+                    <span className="grimoire-toc-num">{ROMAN[CHAPTER_ORDER.indexOf(key)]}.</span>
+                    <span className="grimoire-toc-name">{t.labels[key]}</span>
+                    <span className="grimoire-toc-leader" aria-hidden="true" />
+                    <span className="grimoire-toc-min">{t.minutes(readingMinutes(domains[key]))}</span>
                   </button>
-                );
-              })}
-            </div>
-            <div className="mt-6 hidden lg:block" aria-live="polite">
-              <div className="h-1 overflow-hidden rounded-full bg-border-soft">
-                <div
-                  className="h-full rounded-full transition-[width] duration-500"
-                  style={{ width: `${(visited.size / Math.max(1, chapters.length)) * 100}%`, background: "var(--g-leaf)" }}
-                />
-              </div>
-              <p className="mt-2 text-[0.7rem] text-muted">{t.progress(visited.size, chapters.length)}</p>
-            </div>
-          </nav>
-
-          <article
-            id="grimoire-page"
-            role="tabpanel"
-            aria-labelledby={`grimoire-tab-${active}`}
-            className="grimoire-page min-w-0"
-          >
-            <div key={active} className="grimoire-page-in px-5 py-8 sm:px-10 sm:py-10">
-              <div className="flex flex-col items-center text-center">
-                <GrimoireEmblem chapter={active} className="h-16 w-16 text-gold-strong sm:h-20 sm:w-20" />
-                <p className="mt-4 text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-gold-strong/80">
-                  {t.chapter(ROMAN[CHAPTER_ORDER.indexOf(active)])} · {t.minutes(readingMinutes(domains[active]))}
-                </p>
-                <h3 className="grimoire-chapter-title mt-2 text-4xl sm:text-5xl">{t.labels[active]}</h3>
-                <GrimoireDivider className="mt-4 h-3 w-44 text-gold-strong/80" />
-              </div>
-
-              <div className="grimoire-body mx-auto mt-8 max-w-[38rem]">
-                {paragraphs.map((paragraph, i) => (
-                  <p key={i}>{render(paragraph, `${active}-${i}`)}</p>
                 ))}
+                <p className="mt-3 text-center text-[0.75rem] italic text-[var(--p-ink-soft)]" aria-live="polite">
+                  {t.progress(visited.size, chapters.length)}
+                </p>
               </div>
+            </section>
 
-              <div className="mx-auto mt-10 flex max-w-[38rem] flex-col gap-3 border-t border-border-soft pt-6 sm:flex-row sm:items-stretch sm:justify-between">
-                {prevKey ? (
-                  <button type="button" onClick={() => go(prevKey, { scroll: true })} className="grimoire-nav text-left">
-                    <span className="grimoire-nav-hint">← {t.previous}</span>
-                    <span className="grimoire-nav-title">{t.labels[prevKey]}</span>
-                  </button>
-                ) : (
-                  <span className="hidden sm:block" />
-                )}
-                {nextKey ? (
-                  <button type="button" onClick={() => go(nextKey, { scroll: true })} className="grimoire-nav is-next sm:text-right">
-                    <span className="grimoire-nav-hint">{t.next} →</span>
-                    <span className="grimoire-nav-title">{t.labels[nextKey]}</span>
-                  </button>
-                ) : (
-                  <p className="grimoire-nav-end self-center">{t.end}</p>
-                )}
+            {/* Page de droite : le texte du chapitre */}
+            <article id="grimoire-page" role="tabpanel" aria-labelledby={`grimoire-toc-${active}`} className="grimoire-leaf grimoire-recto">
+              <span className="grimoire-ribbon" aria-hidden="true" />
+              <div key={active} className={`grimoire-turn is-${direction}`}>
+                <p className="grimoire-running pr-8 text-right">
+                  {t.chapter(numeral)} · {t.labels[active]}
+                </p>
+
+                {/* Ouverture du chapitre en tête de page (mobile et tablette) */}
+                <div className="mt-5 flex flex-col items-center text-center lg:hidden">
+                  <div className="grimoire-medallion is-small">
+                    <GrimoireEmblem chapter={active} className="h-14 w-14" />
+                  </div>
+                  <p className="grimoire-rubric mt-4">{t.chapter(numeral)}</p>
+                  <h3 className="grimoire-chapter-title mt-1 text-[2.6rem]">{t.labels[active]}</h3>
+                  <GrimoireDivider className="mt-2 h-3 w-36 text-[var(--p-gold)]" />
+                </div>
+
+                <div className="grimoire-body mt-7 lg:mt-9">
+                  {paragraphs.map((paragraph, i) =>
+                    i === 0 ? (
+                      <IlluminatedParagraph key={i} text={paragraph} render={render} id={`${active}-${i}`} />
+                    ) : (
+                      <p key={i}>{render(paragraph, `${active}-${i}`)}</p>
+                    )
+                  )}
+                </div>
+
+                <div className="mt-10 grid grid-cols-[1fr_auto_1fr] items-end gap-3 border-t border-[var(--p-rule)] pt-5">
+                  {prevKey ? (
+                    <button type="button" onClick={() => go(prevKey, { scroll: true })} className="grimoire-nav items-start text-left">
+                      <span className="grimoire-nav-hint">← {t.previous}</span>
+                      <span className="grimoire-nav-title">{t.labels[prevKey]}</span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  <span className="grimoire-folio" aria-hidden="true">
+                    {numeral}
+                  </span>
+                  {nextKey ? (
+                    <button type="button" onClick={() => go(nextKey, { scroll: true })} className="grimoire-nav items-end text-right">
+                      <span className="grimoire-nav-hint">{t.next} →</span>
+                      <span className="grimoire-nav-title">{t.labels[nextKey]}</span>
+                    </button>
+                  ) : (
+                    <span className="grimoire-nav-end text-right">{t.end}</span>
+                  )}
+                </div>
               </div>
-            </div>
-          </article>
+            </article>
+          </div>
         </div>
 
         <p className="relative px-6 pb-8 text-center text-xs italic text-muted/80 sm:px-12">{aspectsNote}</p>
