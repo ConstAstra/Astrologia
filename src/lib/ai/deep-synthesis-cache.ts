@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { prisma } from "@/lib/db";
 import {
   narrateDeepSynthesis,
@@ -59,6 +60,39 @@ async function saveRow<T>(key: DeepSynthesisCacheKey, result: T): Promise<void> 
   });
 }
 
+// Une synthèse prend une à deux minutes à rédiger. L'attendre pendant le
+// rendu bloquait la page entière (et Vercel la coupait avant la fin, si bien
+// que rien n'était jamais mis en cache et que chaque visite recommençait).
+// On renvoie donc tout de suite le gabarit, et la rédaction se fait après la
+// réponse, via after() ; la visite suivante sert la version rédigée depuis
+// le cache. `inFlight` évite de lancer deux rédactions du même texte quand
+// la page est rechargée pendant que la première tourne sur cette instance.
+const inFlight = new Set<string>();
+
+function cacheKeyString(key: DeepSynthesisCacheKey): string {
+  return [key.type, key.profileId, key.secondaryProfileId ?? "", key.year ?? "", key.relationshipType ?? "", key.locale].join("|");
+}
+
+function generateInBackground<T>(key: DeepSynthesisCacheKey, generate: () => Promise<T | null>): void {
+  if (!process.env.ANTHROPIC_API_KEY) return;
+  const id = cacheKeyString(key);
+  if (inFlight.has(id)) return;
+  inFlight.add(id);
+  after(async () => {
+    try {
+      // Une autre instance a pu finir entre-temps.
+      if (await getCachedRow<T>(key)) return;
+      const result = await generate();
+      if (result) await saveRow(key, result);
+      else console.error(`[ai] Synthèse non générée (${key.type}) : réponse vide ou appel en échec.`);
+    } catch (error) {
+      console.error(`[ai] Échec de la synthèse (${key.type}) :`, error);
+    } finally {
+      inFlight.delete(id);
+    }
+  });
+}
+
 export async function getCachedDeepSynthesis(key: DeepSynthesisCacheKey): Promise<DeepSynthesisResult | null> {
   return getCachedRow<DeepSynthesisResult>(key);
 }
@@ -91,10 +125,10 @@ function substituteLabels(result: DeepSynthesisResult, replacements: [string, st
 
 /**
  * Renvoie la synthèse profonde en cache si elle existe déjà (jamais
- * régénérée à chaque visite), sinon appelle l'API Claude et met en cache le
- * résultat obtenu. Renvoie null si rien n'est en cache ET que la génération
- * échoue (clé absente, appel en échec) : l'appelant doit alors utiliser son
- * propre repli gabarit déterministe (composeChartDomains et consorts).
+ * régénérée à chaque visite). Sinon, lance sa rédaction en arrière-plan
+ * (voir generateInBackground) et renvoie null tout de suite : l'appelant
+ * affiche alors son repli gabarit (composeChartDomains et consorts), et la
+ * version rédigée apparaît à la visite suivante.
  */
 export async function getOrGenerateDeepSynthesis(
   key: DeepSynthesisCacheKey,
@@ -104,11 +138,8 @@ export async function getOrGenerateDeepSynthesis(
   const cached = await getCachedDeepSynthesis(key);
   if (cached) return cached;
 
-  const generated = await narrateDeepSynthesis(facts, context, key.locale);
-  if (!generated) return null;
-
-  await saveRow(key, generated);
-  return generated;
+  generateInBackground(key, () => narrateDeepSynthesis(facts, context, key.locale));
+  return null;
 }
 
 /**
@@ -128,15 +159,16 @@ export async function getOrGenerateSynastryDeepSynthesis(
   const cached = await getCachedDeepSynthesis(key);
   if (cached) return cached;
 
-  const generated = await narrateSynastryDeepSynthesis(facts, context, key.locale);
-  if (!generated) return null;
-
-  const substituted = substituteLabels(generated, [
-    [facts.personA.label, realLabelA],
-    [facts.personB.label, realLabelB],
-  ]);
-  await saveRow(key, substituted);
-  return substituted;
+  generateInBackground(key, async () => {
+    const generated = await narrateSynastryDeepSynthesis(facts, context, key.locale);
+    return generated
+      ? substituteLabels(generated, [
+          [facts.personA.label, realLabelA],
+          [facts.personB.label, realLabelB],
+        ])
+      : null;
+  });
+  return null;
 }
 
 /**
@@ -150,9 +182,6 @@ export async function getOrGenerateLifeMissionSynthesis(
   const cached = await getCachedRow<LifeMissionSynthesisResult>(key);
   if (cached) return cached;
 
-  const generated = await narrateLifeMissionSynthesis(facts, key.locale);
-  if (!generated) return null;
-
-  await saveRow(key, generated);
-  return generated;
+  generateInBackground(key, () => narrateLifeMissionSynthesis(facts, key.locale));
+  return null;
 }

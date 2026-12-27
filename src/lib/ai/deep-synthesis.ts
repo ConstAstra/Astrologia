@@ -334,19 +334,28 @@ async function callSynthesisAPI<T extends object>(
         messages: [{ role: "user", content: userPrompt }],
         output_config: { format: { type: "json_schema", schema } },
       }),
+      // Reste sous la durée maximale des pages (maxDuration = 300 s).
+      signal: AbortSignal.timeout(270_000),
     });
 
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.error(`[ai] API Claude : HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
+      return null;
+    }
 
     const data = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
-    if (data.stop_reason && data.stop_reason !== "end_turn") return null;
+    if (data.stop_reason && data.stop_reason !== "end_turn") {
+      console.error(`[ai] API Claude : réponse interrompue (${data.stop_reason}).`);
+      return null;
+    }
     const text = data.content?.find((block) => block.type === "text")?.text;
     if (!text) return null;
 
     const parsed = JSON.parse(text) as Partial<T>;
     if (requiredKeys.some((key) => !parsed[key])) return null;
     return parsed as T;
-  } catch {
+  } catch (error) {
+    console.error("[ai] API Claude : échec de l'appel.", error);
     return null;
   }
 }

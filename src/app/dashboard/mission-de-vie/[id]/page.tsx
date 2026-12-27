@@ -93,6 +93,10 @@ const TEXT: Record<
   },
 };
 
+// La rédaction du grimoire tourne après la réponse (voir deep-synthesis-cache.ts) ;
+// elle a besoin de ce délai pour aboutir.
+export const maxDuration = 300;
+
 export default async function MissionDeViePage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await requireUserId();
   const { id } = await params;
