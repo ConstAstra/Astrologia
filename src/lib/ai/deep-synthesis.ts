@@ -433,7 +433,8 @@ async function callSynthesisAPI<T extends object>(
   userPrompt: string,
   schema: object,
   requiredKeys: (keyof T)[],
-  maxTokens = 16000
+  maxTokens = 16000,
+  withThinking = true
 ): Promise<T | null> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return null;
@@ -450,7 +451,7 @@ async function callSynthesisAPI<T extends object>(
       body: JSON.stringify({
         model: process.env.ANTHROPIC_MODEL_SYNTHESIS || "claude-sonnet-5",
         max_tokens: maxTokens,
-        thinking: { type: "adaptive" },
+        ...(withThinking ? { thinking: { type: "adaptive" } } : {}),
         // Les 5 chapitres partagent le même prompt système : mis en cache, il
         // n'est facturé plein tarif qu'une fois.
         system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
@@ -565,7 +566,13 @@ async function writeChaptersInParallel(
       userPrompt + chapterInstruction(chapter, locale),
       CHAPTER_SCHEMA,
       ["text"],
-      8000
+      // Sans réflexion préalable : avec elle, la réflexion consommait presque
+      // tout le budget et le chapitre était coupé avant la fin
+      // (stop_reason max_tokens), donc rejeté mais facturé. La méthode est
+      // déjà détaillée pas à pas dans le prompt système. 8 000 jetons
+      // laissent une large marge pour un chapitre de 9 paragraphes.
+      8000,
+      false
     );
     if (result) {
       chapters[chapter] = result.text;
