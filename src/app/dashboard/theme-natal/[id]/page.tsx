@@ -25,6 +25,10 @@ import {
   describePlanetInSign,
 } from "@/lib/astro/interpretations/compose";
 import { computeDegreeReading } from "@/lib/astro/degrees";
+import { composeAspectReading, composePlacementReading, isAspectReadable, isReadablePlanet } from "@/lib/astro/interpretations/placement-reading";
+import { getPairTheme } from "@/lib/astro/interpretations/pair-themes";
+import { getPairThemeEn } from "@/lib/astro/interpretations/pair-themes.en";
+import { AspectReadingView, PlacementReadingView } from "@/components/dashboard/ReadingBlocks";
 import { detectAspectPatterns } from "@/lib/astro/interpretations/aspect-patterns";
 import { ASPECT_META } from "@/lib/astro/interpretations/aspects";
 import { ASPECT_META_EN } from "@/lib/astro/interpretations/aspects.en";
@@ -105,6 +109,7 @@ const TEXT: Record<
     showMoreMinorAspects: (n: number) => string;
     showLessAspects: string;
     expandPlanetDetails: string;
+    inDetail: string;
     collapsePlanetDetails: string;
   }
 > = {
@@ -145,6 +150,7 @@ const TEXT: Record<
     showMoreMinorAspects: (n) => `Voir ${n} aspect${n > 1 ? "s" : ""} mineur${n > 1 ? "s" : ""} de plus`,
     showLessAspects: "Replier les aspects mineurs",
     expandPlanetDetails: "Lire l'interprétation complète",
+    inDetail: "Le signe et la maison, en détail",
     collapsePlanetDetails: "Replier",
   },
   en: {
@@ -184,6 +190,7 @@ const TEXT: Record<
     showMoreMinorAspects: (n) => `Show ${n} more minor aspect${n > 1 ? "s" : ""}`,
     showLessAspects: "Collapse minor aspects",
     expandPlanetDetails: "Read full interpretation",
+    inDetail: "The sign and the house, in detail",
     collapsePlanetDetails: "Collapse",
   },
 };
@@ -276,7 +283,27 @@ export default async function ThemeNatalPage({
             {aspectMap[aspect.aspect].name}
           </Badge>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-muted">{describeAspect(aspect, "natal", undefined, locale)}</p>
+        {isAspectReadable(aspect.a) && isAspectReadable(aspect.b) ? (
+          <AspectReadingView
+            reading={composeAspectReading(
+              aspect.a,
+              aspect.b,
+              aspect.aspect,
+              chart.hasReliableHouses ? chart.points[aspect.a].house : undefined,
+              chart.hasReliableHouses ? chart.points[aspect.b].house : undefined,
+              locale
+            )}
+            pairTheme={(locale === "en" ? getPairThemeEn : getPairTheme)(aspect.a, aspect.b)}
+            orbLine={
+              locale === "en"
+                ? `Gap to exact: ${Math.abs(aspect.exact).toFixed(1)}°`
+                : `Écart à l'exact : ${Math.abs(aspect.exact).toFixed(1).replace(".", ",")}°`
+            }
+            locale={locale}
+          />
+        ) : (
+          <p className="mt-2 text-xs leading-relaxed text-muted">{describeAspect(aspect, "natal", undefined, locale)}</p>
+        )}
       </Card>
     );
   }
@@ -485,6 +512,15 @@ export default async function ThemeNatalPage({
                       collapseLabel={t.collapsePlanetDetails}
                       defaultExpanded={key === "sun" || key === "moon" || key === "asc"}
                     >
+                      {isReadablePlanet(key) && (
+                        <PlacementReadingView
+                          reading={composePlacementReading(key, sign, chart.hasReliableHouses ? point.house : undefined, locale)}
+                          locale={locale}
+                        />
+                      )}
+                      {isReadablePlanet(key) && (
+                        <p className="mt-4 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted/80">{t.inDetail}</p>
+                      )}
                       <p className="mt-2 text-xs leading-relaxed text-muted">{describePlanetInSign(key, sign, undefined, locale)}</p>
                       {point.house && (
                         <p className="mt-2 text-xs leading-relaxed text-muted">

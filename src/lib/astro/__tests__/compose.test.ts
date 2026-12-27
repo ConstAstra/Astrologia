@@ -20,7 +20,8 @@ describe("describeAspect — French preposition contraction", () => {
   it("contracts 'à' + 'le' into 'au' for a quincunx with a masculine object (Sun quincunx Saturn)", () => {
     const aspect: Aspect = { a: "sun", b: "saturn", aspect: "quincunx", angle: 150, orb: 3, exact: 1.2, applying: true, major: false };
     const text = describeAspect(aspect, "natal", undefined, "fr");
-    expect(text).toContain("au Saturne");
+    expect(text).toContain("à Saturne");
+    expect(text).not.toContain("au Saturne");
     expect(text).not.toContain("à le ");
   });
 

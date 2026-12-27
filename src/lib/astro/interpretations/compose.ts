@@ -43,6 +43,28 @@ export function frArticle(point: PointKey, name: string): string {
   return PLANET_GENDER_FR[point] === "f" ? "la " : "le ";
 }
 
+// En français, les planètes portant un nom propre (Jupiter, Vénus…) se
+// disent sans article quand elles sont employées seules : « Jupiter touche
+// le Nœud Nord », pas « Le Jupiter ». L'article ne revient qu'avec un
+// complément (« la Vénus de Juliette »), voir frArticle.
+const FR_BARE_NAME: ReadonlySet<PointKey> = new Set([
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  "chiron",
+  "juno",
+]);
+
+/** Article d'un point employé seul (sans complément « de … »). */
+export function frBareArticle(point: PointKey, name: string): string {
+  return FR_BARE_NAME.has(point) ? "" : frArticle(point, name);
+}
+
 export function frArticleCap(point: PointKey, name: string): string {
   const article = frArticle(point, name);
   return article.charAt(0).toUpperCase() + article.slice(1);
@@ -161,7 +183,13 @@ export function describeDegree(
 ): string {
   const r = computeDegreeReading(longitude, locale);
   const planetMap = locale === "en" ? PLANET_META_EN : PLANET_META;
-  const planetName = planetMap[point].name;
+  const rawName = planetMap[point].name;
+  // « la façon dont la Lune se vit », « how the Moon plays out » : le nom
+  // avec l'article qui convient quand il est employé seul.
+  const planetName =
+    locale === "en"
+      ? `${/^(Sun|Moon|Ascendant|Midheaven|Descendant|North Node|South Node|Part|Vertex|Imum)/.test(rawName) ? "the " : ""}${rawName}`
+      : `${frBareArticle(point, rawName)}${rawName}`;
   const keyword = planetMap[point].keyword;
 
   const intro =
@@ -388,12 +416,13 @@ export function describeAspect(
     return `${subjectA} ${meta.transitConnector} ${objectB}${relationSuffix} (gap to exact: ${gap}°). Astrologers call this ${article} ${nameLower} (${meta.symbol}). ${meta.description}${themeSentence}`;
   }
 
+  const bareA = frBareArticle(keyA, nameA);
   const subjectA =
     context === "synastry"
       ? `${frArticleCap(keyA, nameA)}${nameA} de la première personne`
-      : `${frArticleCap(keyA, nameA)}${nameA}`;
+      : `${bareA.charAt(0).toUpperCase()}${bareA.slice(1)}${nameA}`;
   const objectB =
-    context === "synastry" ? `${frArticle(keyB, nameB)}${nameB} de la seconde` : `${frArticle(keyB, nameB)}${nameB}`;
+    context === "synastry" ? `${frArticle(keyB, nameB)}${nameB} de la seconde` : `${frBareArticle(keyB, nameB)}${nameB}`;
   const relationSuffix = context === "composite" ? ", dans le thème composite de votre relation" : "";
 
   const pairTheme = suppressRomantic ? undefined : getPairTheme(keyA, keyB);

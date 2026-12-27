@@ -103,10 +103,10 @@ describe("describeDegree ruler connection", () => {
   it("grounds the phase, critical, and anaretic text in the specific point's own keyword", () => {
     // 5° Bélier: précoce phase, Soleil.
     const early = describeDegree(5, "sun", "fr");
-    expect(early).toMatch(/Pour Soleil, cela s'exprime encore de façon brute et instinctive à travers/);
+    expect(early).toMatch(/Pour le Soleil, cela s'exprime encore de façon brute et instinctive à travers/);
     // 29° Bélier: anaretic degree, Lune.
     const anaretic = describeDegree(29, "moon", "fr");
-    expect(anaretic).toMatch(/Pour Lune, cela se traduit par une urgence à vivre pleinement/);
+    expect(anaretic).toMatch(/Pour la Lune, cela se traduit par une urgence à vivre pleinement/);
   });
 
   it("grounds the critical-degree text differently depending on the sign's modality", () => {

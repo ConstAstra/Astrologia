@@ -39,6 +39,8 @@ import { UnlockGate } from "@/components/billing/UnlockGate";
 import { SynastryWheel } from "@/components/chart/SynastryWheel";
 import { GrimoireOpeningReveal } from "@/components/dashboard/GrimoireOpeningReveal";
 import { LoveReading } from "@/components/dashboard/LoveReading";
+import { OverlayReadingView } from "@/components/dashboard/ReadingBlocks";
+import { composeOverlayReading, isReadablePlanet } from "@/lib/astro/interpretations/placement-reading";
 import { PLANET_KEYS } from "@/lib/astro/types";
 import type { PointKey } from "@/lib/astro/types";
 
@@ -424,9 +426,23 @@ export default async function SynastriePage({
                   {planetMap[overlay.point].symbol} {planetMap[overlay.point].name}{" "}
                   <span className="font-normal text-muted">, {t.house} {overlay.house}</span>
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-muted">
-                  {describeHouseOverlay(overlay.point, overlay.house, profileB.label, profileA.label, locale)}
-                </p>
+                {isReadablePlanet(overlay.point) ? (
+                  <OverlayReadingView
+                    reading={composeOverlayReading(
+                      overlay.point,
+                      signOf(chartB.points[overlay.point].longitude),
+                      overlay.house,
+                      profileB.label,
+                      profileA.label,
+                      locale
+                    )}
+                    locale={locale}
+                  />
+                ) : (
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
+                    {describeHouseOverlay(overlay.point, overlay.house, profileB.label, profileA.label, locale)}
+                  </p>
+                )}
               </Card>
             ))}
           </div>
@@ -443,9 +459,23 @@ export default async function SynastriePage({
                   {planetMap[overlay.point].symbol} {planetMap[overlay.point].name}{" "}
                   <span className="font-normal text-muted">, {t.house} {overlay.house}</span>
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-muted">
-                  {describeHouseOverlay(overlay.point, overlay.house, profileA.label, profileB.label, locale)}
-                </p>
+                {isReadablePlanet(overlay.point) ? (
+                  <OverlayReadingView
+                    reading={composeOverlayReading(
+                      overlay.point,
+                      signOf(chartA.points[overlay.point].longitude),
+                      overlay.house,
+                      profileA.label,
+                      profileB.label,
+                      locale
+                    )}
+                    locale={locale}
+                  />
+                ) : (
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
+                    {describeHouseOverlay(overlay.point, overlay.house, profileA.label, profileB.label, locale)}
+                  </p>
+                )}
               </Card>
             ))}
           </div>
