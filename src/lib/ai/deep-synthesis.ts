@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Locale } from "@/lib/astro/interpretations/compose";
 import type { AspectFact, ChartFacts, PatternFact, PlanetFact } from "@/lib/astro/interpretations/chart-facts";
 import type { SynastryCrossAspectFact, SynastryFacts, SynastryPersonFacts } from "@/lib/astro/interpretations/synastry-facts";
@@ -199,7 +200,7 @@ Spécificités de la lecture à deux :
 - Adapte strictement le ton à la nature de la relation précisée dans le message. Pour une amitié, une famille ou un lien professionnel : aucun vocabulaire de couple (ni « partenaire », ni « séduction », ni « désir »), parle d'affection, de confiance, de loyauté, de soutien.
 
 Tu rédiges une synthèse en 5 parties (general, love, money, career, spiritual), retournée en JSON :
-- general : ce qui vous relie au fond, pourquoi ce lien compte, et la principale tension qui le traverse, à partir du Soleil, de la Lune et de l'Ascendant de chacune et des contacts les plus serrés entre les deux thèmes.
+- general : ce qui fait la compatibilité, développé en premier et en détail. Un paragraphe par lien fort (les « liens forts » du moteur, puis les « contacts qui portent la compatibilité », puis les planètes de l'une dans les maisons I, V et VII de l'autre) : ce que ce lien fait ressentir, ce qu'il rend facile au quotidien, ce que chacune apporte à l'autre grâce à lui. Ensuite seulement, la principale tension, à sa juste place. Ne compare pas les deux thèmes côte à côte (« l'Ascendant de l'une est…, celui de l'autre est… ») : parle des contacts entre les deux.
 - love : la façon dont chacune donne et reçoit de l'affection, et ce que l'autre en comprend, à partir de Vénus, Mars et la Lune de chacune et des planètes tombant dans les maisons V et VII de l'autre.
 - money : ce que vous partagez ou négociez (temps, argent, valeurs, sécurité), à partir de Jupiter et Saturne de chacune et des planètes tombant dans les maisons II et VIII de l'autre.
 - career : comment vous vous stimulez, vous soutenez ou vous freinez face au travail et à l'ambition, à partir du Soleil, de Saturne et du Milieu du Ciel de chacune et des planètes tombant dans les maisons VI et X de l'autre.
@@ -245,7 +246,7 @@ Specifics of a two-person reading:
 - Strictly adapt the tone to the relationship type given in the message. For a friendship, family or work bond: no couple vocabulary (no "partner", "seduction" or "desire"); talk about affection, trust, loyalty, support.
 
 You write a synthesis in 5 parts (general, love, money, career, spiritual), returned as JSON:
-- general: what binds you at heart, why this bond matters, and the main tension running through it, from each person's Sun, Moon and Ascendant and the tightest contacts between the two charts.
+- general: what makes the compatibility, developed first and in detail. One paragraph per strong bond (the engine's "strong bonds", then the "contacts that carry the compatibility", then one person's planets in the other's 1st, 5th and 7th houses): what the bond makes them feel, what it makes easy day to day, what each brings the other through it. Only then the main tension, in its proper place. Do not compare the two charts side by side ("one's Ascendant is…, the other's is…"): talk about the contacts between them.
 - love: how each gives and receives affection, and what the other makes of it, from each person's Venus, Mars and Moon and the planets falling in the other's 5th and 7th houses.
 - money: what you share or negotiate (time, money, values, security), from each person's Jupiter and Saturn and the planets falling in the other's 2nd and 8th houses.
 - career: how you spur, support or hold each other back around work and ambition, from each person's Sun, Saturn and Midheaven and the planets falling in the other's 6th and 10th houses.
@@ -473,10 +474,20 @@ function buildSynastryUserPrompt(facts: SynastryFacts, context: SynastryDeepSynt
   lines.push(...personBlock(facts.personA, locale));
   lines.push(...personBlock(facts.personB, locale));
 
-  const topAspects = facts.crossAspects.slice(0, 18);
-  if (topAspects.length > 0) {
-    lines.push(locale === "en" ? "\nTightest cross-chart aspects (most exact first):" : "\nAspects croisés les plus serrés (du plus exact au moins exact) :");
-    for (const a of topAspects) lines.push(synastryAspectLine(a, locale));
+  // Classés par ce qu'ils apportent, pour que les facteurs de compatibilité
+  // soient développés à proportion du score (chaque liste du plus exact au
+  // moins exact). Les conjonctions générationnelles sont déjà exclues.
+  const groups: [SynastryCrossAspectFact["tone"][], string, string][] = [
+    [["harmonious"], "Contacts that carry the compatibility", "Contacts qui portent la compatibilité"],
+    [["intense"], "Intense contacts (strong pull, to be handled with care)", "Contacts intenses (forte attraction, à manier avec soin)"],
+    [["tense"], "Contacts that call for adjustment", "Contacts qui demandent un ajustement"],
+    [["minor"], "Minor contacts (background only)", "Contacts mineurs (simple nuance)"],
+  ];
+  for (const [tones, en, fr] of groups) {
+    const group = facts.crossAspects.filter((a) => tones.includes(a.tone)).slice(0, tones[0] === "minor" ? 4 : 10);
+    if (group.length === 0) continue;
+    lines.push(`\n${locale === "en" ? en : fr} :`.replace(" :", locale === "en" ? ":" : " :"));
+    for (const a of group) lines.push(synastryAspectLine(a, locale));
   }
 
   if (facts.overlaysAinB.length > 0 || facts.overlaysBinA.length > 0) {
@@ -514,7 +525,9 @@ async function callSynthesisAPI<T extends object>(
       body: JSON.stringify({
         model: process.env.ANTHROPIC_MODEL_SYNTHESIS || "claude-sonnet-5",
         max_tokens: maxTokens,
-        ...(withThinking ? { thinking: { type: "adaptive" } } : {}),
+        // Sans consigne, le modèle réfléchit quand même : un chapitre composite
+        // a ainsi épuisé ses 12 000 jetons en réflexion. Désactivation explicite.
+        thinking: withThinking ? { type: "adaptive" } : { type: "disabled" },
         // Les 5 chapitres partagent le même prompt système : mis en cache, il
         // n'est facturé plein tarif qu'une fois.
         system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
@@ -726,4 +739,25 @@ export async function narrateLifeMissionSynthesis(
     RESPONSE_SCHEMA_LIFE_MISSION,
     LIFE_MISSION_KEYS
   );
+}
+
+// À incrémenter quand la façon de construire les faits envoyés change sans
+// que les prompts système changent (les grimoires existants seront réécrits).
+const FACTS_VERSION = 2;
+
+/**
+ * Empreinte des consignes utilisées pour un type de grimoire. Enregistrée
+ * avec chaque grimoire : s'il a été écrit avec d'autres consignes, il est
+ * réécrit, quelle que soit l'heure à laquelle la nouvelle version a été
+ * mise en ligne (une simple date limite laissait passer les grimoires
+ * écrits par l'ancienne version pendant le déploiement).
+ */
+export function synthesisPromptVersion(type: "natal" | "synastry" | "composite" | "solarReturn" | "lifeMission"): string {
+  const prompts =
+    type === "synastry"
+      ? [SYSTEM_PROMPT_SYNASTRY.fr, SYSTEM_PROMPT_SYNASTRY.en, chapterInstruction("general", "fr")]
+      : type === "lifeMission"
+        ? [SYSTEM_PROMPT_LIFE_MISSION.fr, SYSTEM_PROMPT_LIFE_MISSION.en]
+        : [SYSTEM_PROMPT.fr, SYSTEM_PROMPT.en, chapterInstruction("general", "fr")];
+  return createHash("sha256").update(`${FACTS_VERSION}\n${prompts.join("\n")}`).digest("hex").slice(0, 12);
 }

@@ -5,6 +5,7 @@ import {
   narrateSynastryDeepSynthesis,
   narrateLifeMissionSynthesis,
   takeLastSynthesisFailure,
+  synthesisPromptVersion,
   type ChapterProgress,
   type DeepSynthesisContext,
   type DeepSynthesisResult,
@@ -74,7 +75,7 @@ export const SYNTHESIS_STYLE_SINCE = new Date("2026-12-27T14:53:00Z");
 // Refonte propre à un type de lecture : seuls ces grimoires sont réécrits
 // (inutile de refaire payer les thèmes natals déjà conformes).
 const STYLE_SINCE_BY_TYPE: Partial<Record<DeepSynthesisType, Date>> = {
-  synastry: new Date("2026-12-27T15:00:00Z"),
+  synastry: new Date("2026-12-27T15:42:00Z"),
 };
 
 async function getCachedRow<T>(key: DeepSynthesisCacheKey): Promise<T | null> {
@@ -92,8 +93,10 @@ async function getCachedRow<T>(key: DeepSynthesisCacheKey): Promise<T | null> {
   });
   if (!row) return null;
   try {
-    const parsed = JSON.parse(row.contentJson) as T;
-    return hasAnonymizationLeak(parsed) ? null : parsed;
+    const { _v, ...parsed } = JSON.parse(row.contentJson) as T & { _v?: string };
+    // Écrit avec d'autres consignes : à réécrire.
+    if (_v !== undefined && _v !== synthesisPromptVersion(key.type)) return null;
+    return hasAnonymizationLeak(parsed) ? null : (parsed as T);
   } catch {
     return null;
   }
@@ -108,7 +111,7 @@ async function saveRow<T>(key: DeepSynthesisCacheKey, result: T): Promise<void> 
       year: key.year ?? null,
       relationshipType: key.relationshipType ?? null,
       locale: key.locale,
-      contentJson: JSON.stringify(result),
+      contentJson: JSON.stringify({ ...result, _v: synthesisPromptVersion(key.type) }),
     },
   });
 }
@@ -138,6 +141,8 @@ const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 interface DraftContent {
   savedAt?: string;
+  /** Version des consignes : des chapitres écrits avec d'autres consignes ne sont pas repris. */
+  v?: string;
   chapters?: ChapterProgress["existing"];
 }
 
@@ -167,7 +172,10 @@ async function claimDraft(key: DeepSynthesisCacheKey): Promise<{ id: string; cha
   if (claimed.count === 0) return null;
   try {
     const content = JSON.parse(draft.contentJson) as DraftContent;
-    const fresh = content.savedAt && now.getTime() - new Date(content.savedAt).getTime() < DRAFT_MAX_AGE_MS;
+    const fresh =
+      content.v === synthesisPromptVersion(key.type) &&
+      content.savedAt &&
+      now.getTime() - new Date(content.savedAt).getTime() < DRAFT_MAX_AGE_MS;
     return { id: draft.id, chapters: fresh ? (content.chapters ?? {}) : {} };
   } catch {
     return { id: draft.id, chapters: {} };
@@ -193,7 +201,11 @@ function generateInBackground<T>(key: DeepSynthesisCacheKey, generate: (progress
         existing: draft.chapters,
         onChapter: (chapter, text) => {
           chapters[chapter] = text;
-          const contentJson = JSON.stringify({ savedAt: new Date().toISOString(), chapters } satisfies DraftContent);
+          const contentJson = JSON.stringify({
+            savedAt: new Date().toISOString(),
+            v: synthesisPromptVersion(key.type),
+            chapters,
+          } satisfies DraftContent);
           writes = writes.then(() => prisma.deepSynthesis.update({ where: { id: draft.id }, data: { contentJson } }).then(() => undefined));
         },
       };

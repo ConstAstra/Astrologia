@@ -21,6 +21,22 @@ export interface SynastryCrossAspectFact {
   orb: string;
   applying: boolean;
   major: boolean;
+  /** Ce que le contact apporte à la relation, pour hiérarchiser la lecture. */
+  tone: "harmonious" | "tense" | "intense" | "minor";
+}
+
+// Planètes lentes : deux personnes d'âge proche les ont au même endroit, leur
+// conjonction ne dit rien du lien (toute leur génération la partage).
+const GENERATIONAL = new Set(["saturn", "uranus", "neptune", "pluto", "northNode"]);
+// Points calculés (parts arabes) : exclus du texte, donc des faits envoyés.
+const EXCLUDED = new Set(["fortune", "partMarriage"]);
+const HEAVY = new Set(["saturn", "uranus", "neptune", "pluto"]);
+
+function contactTone(a: string, b: string, aspect: string, major: boolean): SynastryCrossAspectFact["tone"] {
+  if (!major) return "minor";
+  if (aspect === "trine" || aspect === "sextile") return "harmonious";
+  if (aspect === "square" || aspect === "opposition") return "tense";
+  return HEAVY.has(a) || HEAVY.has(b) ? "intense" : "harmonious";
 }
 
 export interface SynastryFacts {
@@ -69,14 +85,18 @@ export function buildSynastryFacts(
 ): SynastryFacts {
   const aspectMap = locale === "en" ? ASPECT_META_EN : ASPECT_META;
 
-  const crossAspects: SynastryCrossAspectFact[] = synastry.aspects.map((asp) => ({
-    aLabel: `${labelA} · ${pointDisplayName(asp.personA as PointKey, locale)}`,
-    bLabel: `${labelB} · ${pointDisplayName(asp.personB as PointKey, locale)}`,
-    aspectName: aspectMap[asp.aspect].name,
-    orb: formatOrb(asp.exact),
-    applying: asp.applying,
-    major: asp.major,
-  }));
+  const crossAspects: SynastryCrossAspectFact[] = synastry.aspects
+    .filter((asp) => !(GENERATIONAL.has(asp.personA) && GENERATIONAL.has(asp.personB)))
+    .filter((asp) => !EXCLUDED.has(asp.personA) && !EXCLUDED.has(asp.personB))
+    .map((asp) => ({
+      aLabel: `${labelA} · ${pointDisplayName(asp.personA as PointKey, locale)}`,
+      bLabel: `${labelB} · ${pointDisplayName(asp.personB as PointKey, locale)}`,
+      aspectName: aspectMap[asp.aspect].name,
+      orb: formatOrb(asp.exact),
+      applying: asp.applying,
+      major: asp.major,
+      tone: contactTone(asp.personA, asp.personB, asp.aspect, asp.major),
+    }));
 
   return {
     personA: personFacts(chartA, labelA, locale),
